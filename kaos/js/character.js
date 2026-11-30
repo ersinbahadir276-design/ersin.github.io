@@ -6,7 +6,7 @@ import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 export const PLAYER_CLIPS = {
   idle: 'Idle_Loop', walk: 'Walk_Loop', run: 'Jog_Fwd_Loop', sprint: 'Sprint_Loop',
   crouch: 'Crouch_Idle_Loop', crouchWalk: 'Crouch_Fwd_Loop', fall: 'Jump_Loop',
-  jump: 'Jump_Start', land: 'Jump_Land', attack: 'Punch_Jab', heavy: 'Sword_Attack',
+  jump: 'Jump_Start', land: 'Jump_Land', attack: 'Punch_Jab', heavy: 'Sword_Attack', chop: 'Sword_Attack',
   hit: 'Hit_Chest', death: 'Death01', roll: 'Roll', dance: 'Dance_Loop',
   swim: 'Swim_Fwd_Loop', swimIdle: 'Swim_Idle_Loop', push: 'Push_Loop',
   interact: 'Interact', pickup: 'PickUp_Table',
@@ -17,6 +17,7 @@ export const ONESHOT = {
   jump: { ts: 2.0, start: 0.2, fade: 0.08 },
   land: { ts: 1.8, start: 0.12, fade: 0.06 },
   attack: { ts: 1.7, start: 0.05, fade: 0.06 },
+  chop: { ts: 1.9, fade: 0.06 },
   heavy: { ts: 1.35, fade: 0.08 },
   hit: { ts: 0.85, fade: 0.06 },
   roll: { ts: 1.7, fade: 0.06 },
@@ -104,7 +105,7 @@ export class Character {
     return { name: this.oneName || this.curName, t: a.time / a.getClip().duration, running: a.isRunning() };
   }
 
-  update(dt) { this.mixer.update(dt); }
+  update(dt) { this.mixer.update(dt); if (this.post) this.post(this, dt); }
 }
 
 // Kafaya takılan komik şapkalar (oyuncuları ayırt etmek için)

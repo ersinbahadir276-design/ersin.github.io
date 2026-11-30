@@ -2,11 +2,18 @@
 import * as THREE from 'three';
 import { mulberry32, makeSimplex } from './noise.js';
 
-export const HALF = 110, SEG = 110, CELL = (HALF * 2) / SEG, WATER = 0;
+export const HALF = 320, SEG = 200, CELL = (HALF * 2) / SEG, WATER = 0;
 const N = SEG + 1;
 const GC = 8; // çarpışma ızgarası hücre boyu
 const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 const key = (cx, cz) => cx * 4099 + cz;
+// Bölgeler trigonometri olmadan sabit yön tablosuyla yerleşir (her cihazda aynı ada çıksın)
+const DIRS = [[1, 0], [0.7071, 0.7071], [0, 1], [-0.7071, 0.7071], [-1, 0], [-0.7071, -0.7071], [0, -1], [0.7071, -0.7071]];
+// Düğüm türleri: ağaç/kaya/çalı ve ne verdikleri (sim tarafı kullanır)
+export const NODE_KINDS = {
+  pine: { tree: true, hp: 10 }, oak: { tree: true, hp: 10 }, palm: { tree: true, hp: 8 },
+  apple: { tree: true, hp: 999, fruit: true }, rock: { hp: 10 }, ore: { hp: 12 }, bush: { hp: 4 },
+};
 
 function mergeGeos(list) {
   const arrs = list.map((g) => (g.index ? g.toNonIndexed() : g).getAttribute('position').array);
@@ -37,25 +44,57 @@ export class World {
     this.active = new Set(); // sallanan / büyüyen düğümler
     this.uTime = { value: 0 };
     this.onImpact = null;
+    const k = this.seed % 8, d = (i) => DIRS[(k + i) % 8];
+    const at = (i, r) => ({ x: d(i)[0] * HALF * r, z: d(i)[1] * HALF * r });
+    this.zones = {
+      spawn: at(0, 0.45),   // kaza yeri: güvenli çayır
+      farm: at(7, 0.36),    // inek, koyun, tavuk otlakları
+      forest: at(2, 0.4),   // sık, karanlık orman (kurtlar)
+      peak: at(4, 0.36),    // karlı dağ (cevher)
+      village: at(6, 0.42), // terk edilmiş köy ve mezarlık (zombiler)
+      dir: d(0),
+    };
     this.buildHeights();
     this.spawn = this.findSpawn();
+    this.zones.raft = this.findRaftSite();
+    // kaza yeri: uçak enkazı doğma noktasının arkasında, kamp ateşi yanında
+    const [ux, uz] = this.zones.dir, px = -uz, pz = ux, s = this.spawn;
+    this.camp = { x: s.x + px * 4 + ux * 1.5, z: s.z + pz * 4 + uz * 1.5 };
+    this.wreck = { x: s.x - ux * 11 + px * 1.5, z: s.z - uz * 11 + pz * 1.5, ry: Math.atan2(px, pz) + 0.35 };
     this.buildTerrain();
     this.buildWater();
+    this.buildWreck();
+    this.buildVillage();
     this.buildNodes();
     this.buildGrass();
   }
 
   // ------------------------------------------------------------ yükseklik
   rawHeight(x, z) {
-    const n = this.noise;
-    const base = (n(x * 0.01, z * 0.01) + n(x * 0.026 + 31.7, z * 0.026 - 11.3) * 0.5 + n(x * 0.06 - 7.1, z * 0.06 + 5.5) * 0.2) / 1.7;
-    const coast = n(x * 0.02 + 71.3, z * 0.02 + 19.1) * 0.08;
+    const n = this.noise, Z = this.zones;
+    const base = (n(x * 0.0035, z * 0.0035) + n(x * 0.009 + 31.7, z * 0.009 - 11.3) * 0.5 + n(x * 0.024 - 7.1, z * 0.024 + 5.5) * 0.2) / 1.7;
+    const coast = n(x * 0.007 + 71.3, z * 0.007 + 19.1) * 0.07;
     const r = Math.sqrt(x * x + z * z) / HALF + coast;
-    const fall = 1 - smooth((r - 0.6) / 0.32);
-    const rid = 1 - Math.abs(n(x * 0.017 + 100.3, z * 0.017 - 50.9));
-    const m = rid > 0.62 ? (rid - 0.62) / 0.38 : 0;
-    const land = 2.6 + base * 4.5 + m * m * 14 * smooth((base + 0.2) * 1.6);
-    return -6 + (land + 6) * fall;
+    const fall = 1 - smooth((r - 0.68) / 0.25);
+    const rid = 1 - Math.abs(n(x * 0.0065 + 100.3, z * 0.0065 - 50.9));
+    const m = rid > 0.64 ? (rid - 0.64) / 0.36 : 0;
+    let land = 2.8 + base * 5.5 + m * m * 8 * smooth((base + 0.2) * 1.6);
+    // büyük karlı dağ (yürüyerek tırmanılabilir)
+    let dx = x - Z.peak.x, dz = z - Z.peak.z, q = (dx * dx + dz * dz) / (88 * 88);
+    if (q < 1) { const t = 1 - q; land += 32 * t * t + n(x * 0.03, z * 0.03) * 2 * t; }
+    // terk edilmiş köy: düz bir yayla
+    dx = x - Z.village.x; dz = z - Z.village.z;
+    let d = Math.sqrt(dx * dx + dz * dz), w = smooth((1 - d / 42) * 1.8);
+    land = land * (1 - w) + 4.2 * w;
+    // çiftlik çayırı: hafif dalgalı, açık alan
+    dx = x - Z.farm.x; dz = z - Z.farm.z;
+    d = Math.sqrt(dx * dx + dz * dz); w = smooth((1 - d / 60) * 1.4) * 0.75;
+    land = land * (1 - w) + (3.4 + base * 1.2) * w;
+    // başlangıç çayırı: düz ve güvenli
+    dx = x - Z.spawn.x; dz = z - Z.spawn.z;
+    d = Math.sqrt(dx * dx + dz * dz); w = smooth((1 - d / 42) * 1.6);
+    land = land * (1 - w) + 3.2 * w;
+    return -7 + (land + 7) * fall;
   }
 
   buildHeights() {
@@ -91,16 +130,27 @@ export class World {
   }
 
   findSpawn() {
+    const c = this.zones.spawn;
     for (let ring = 0; ring < 30; ring++) {
       for (let i = -ring; i <= ring; i++) {
         for (const [dx, dz] of [[i, -ring], [i, ring], [-ring, i], [ring, i]]) {
-          const x = dx * 3, z = dz * 3;
+          const x = c.x + dx * 3, z = c.z + dz * 3;
           const h = this.heightAt(x, z);
           if (h > 1.5 && h < 6 && this.slopeAt(x, z) < 1.0 && this.flatAround(x, z, h)) return { x, z };
         }
       }
     }
-    return { x: 0, z: 0 };
+    return { x: c.x, z: c.z };
+  }
+
+  // sal alanı: doğma noktasından denize doğru ilk kumsal
+  findRaftSite() {
+    const [ux, uz] = this.zones.dir, s = this.spawn;
+    for (let t = 10; t < HALF; t += 1.5) {
+      const x = s.x + ux * t, z = s.z + uz * t, h = this.heightAt(x, z);
+      if (h < 1.0) return { x: x - ux * 2, z: z - uz * 2 };
+    }
+    return { x: s.x + ux * 40, z: s.z + uz * 40 };
   }
 
   // ------------------------------------------------------------ arazi
@@ -144,9 +194,10 @@ export class World {
     const C = World.C;
     if (h < -1.0) out.copy(C.wet);
     else if (h < 0.9) out.copy(C.sand);
+    else if (h > 22 && ky > 0.6) out.copy(C.snow);
     else if (ky < 0.78) out.copy(h > 14 ? C.rock2 : C.rock);
-    else if (h > 14) out.copy(C.snow);
-    else if (h > 10) out.copy(C.rock2).lerp(C.g2, 0.35);
+    else if (h > 19) out.copy(C.snow);
+    else if (h > 12) out.copy(C.rock2).lerp(C.g2, 0.35);
     else {
       const v = this.noise(x * 0.035 + 300, z * 0.035 - 200);
       out.copy(v > 0.25 ? C.g2 : v < -0.3 ? C.g3 : C.g1);
@@ -156,7 +207,7 @@ export class World {
 
   // ------------------------------------------------------------ su
   buildWater() {
-    const g = new THREE.PlaneGeometry(700, 700, 140, 140);
+    const g = new THREE.PlaneGeometry(1200, 1200, 150, 150);
     g.rotateX(-Math.PI / 2);
     const m = new THREE.MeshPhongMaterial({ color: '#2b7bb0', specular: '#cfeaff', shininess: 80, transparent: true, opacity: 0.8, flatShading: true });
     const uTime = this.uTime;
@@ -173,12 +224,100 @@ export class World {
     this.water = w;
   }
 
-  // ------------------------------------------------------------ ağaç/kaya/çalı
+  // ------------------------------------------------------------ düşen uçak (süs + çarpışma)
+  buildWreck() {
+    const W = this.wreck, g = new THREE.Group();
+    const M = (c, e) => new THREE.MeshLambertMaterial({ color: c, flatShading: true, emissive: e || '#000000' });
+    const body = M('#e9e6df'), stripe = M('#ff6b35'), burnt = M('#2b2724'), glass = M('#5ec8e8', '#0a2a33'), metal = M('#9aa3ad');
+    const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+    // ön gövde (burnu toprağa gömülü)
+    add(new THREE.CylinderGeometry(1.25, 1.25, 6, 10, 1, true).rotateX(Math.PI / 2), body, 0, 1.0, 1.8, -0.12, 0, 0.08).material.side = THREE.DoubleSide;
+    add(new THREE.SphereGeometry(1.25, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2), body, 0, 0.62, 4.75, -0.12, 0, 0.08);
+    add(new THREE.CylinderGeometry(1.27, 1.27, 0.35, 10, 1, true).rotateX(Math.PI / 2), stripe, 0, 1.0, 0.2, -0.12, 0, 0.08).material.side = THREE.DoubleSide;
+    for (let i = 0; i < 4; i++) add(new THREE.BoxGeometry(0.08, 0.32, 0.42), glass, 1.2, 1.35, 1.2 + i * 0.95, -0.12, 0, 0.08);
+    add(new THREE.BoxGeometry(1.4, 0.5, 0.7), glass, 0, 1.25, 4.6, -0.5, 0, 0);
+    // kopmuş kuyruk parçası
+    add(new THREE.CylinderGeometry(0.75, 1.15, 3.6, 10, 1, true).rotateX(Math.PI / 2), body, 0.6, 0.9, -3.6, 0.05, 0.35, -0.25).material.side = THREE.DoubleSide;
+    add(new THREE.BoxGeometry(0.16, 2.1, 1.6), stripe, 0.75, 2.4, -4.6, 0.05, 0.35, -0.25);
+    add(new THREE.BoxGeometry(3.2, 0.12, 0.9), body, 0.6, 1.25, -4.7, 0.05, 0.35, -0.25);
+    // kırık kanat ve yerdeki kanat
+    add(new THREE.BoxGeometry(5.5, 0.18, 1.7), body, -3.6, 0.7, 1.6, 0, 0.12, 0.18);
+    add(new THREE.BoxGeometry(3.2, 0.16, 1.5), metal, 4.2, 0.18, 0.4, 0.05, -0.5, -0.06);
+    add(new THREE.CylinderGeometry(0.45, 0.45, 1.4, 8).rotateX(Math.PI / 2), burnt, -2.6, 0.32, 1.7);
+    add(new THREE.BoxGeometry(0.1, 1.6, 0.25), burnt, -2.6, 0.32, 2.45, 0, 0, 0.5);
+    // dağılmış bavullar
+    const bag = [M('#3b6ea5'), M('#c0392b'), M('#f1c40f')];
+    [[2.4, 0.22, 3.6], [-1.8, 0.22, -1.6], [2.8, 0.22, -1.2]].forEach(([x, y, z], i) => add(new THREE.BoxGeometry(0.7, 0.45, 0.35), bag[i], x, y, z, 0, i * 0.9, 0));
+    g.position.set(W.x, this.heightAt(W.x, W.z) - 0.1, W.z);
+    g.rotation.y = W.ry;
+    this.group.add(g);
+    this.wreckMesh = g;
+    // çarpışma: gövde, kuyruk ve kanat kutuları
+    const cs = Math.cos(W.ry), sn = Math.sin(W.ry);
+    const box = (lx, lz, hw, hd, ry) => this.addCollider({ type: 'b', x: W.x + lx * cs + lz * sn, z: W.z - lx * sn + lz * cs, hw, hd, ry: W.ry + ry });
+    box(0, 2.3, 1.25, 3.4, 0); box(0.6, -3.8, 1.0, 1.9, 0.35); box(-3.6, 1.6, 2.7, 0.85, 0.12);
+    // dumanın çıktığı nokta (main.js kullanır)
+    this.smokeAt = { x: W.x + 0.6 * cs + -3.6 * sn, z: W.z - 0.6 * sn + -3.6 * cs };
+  }
+
+  // ------------------------------------------------------------ terk edilmiş köy (yıkık evler, mezarlık, kuyu)
+  buildVillage() {
+    const V = this.zones.village, rng = mulberry32((this.seed * 131 + 7) >>> 0);
+    const g = new THREE.Group();
+    const M = (c) => new THREE.MeshLambertMaterial({ color: c, flatShading: true });
+    const stone = M('#8a8378'), stone2 = M('#6f695f'), plank = M('#6b4a2e'), roofM = M('#7a3b2a'), grave = M('#9c9a94'), dirt = M('#5b4a36');
+    this.houses = []; this.graves = [];
+    const box = (x, z, w, h, d, ry, mat, y0 = 0) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      const y = this.heightAt(x, z) + y0 + h / 2 - 0.1;
+      m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = true; m.receiveShadow = true; g.add(m);
+      this.addCollider({ type: 'b', x, z, hw: w / 2, hd: d / 2, ry, yMin: y - h / 2, yMax: y + h / 2 });
+      return m;
+    };
+    // evler: halka şeklinde, ortada meydan ve kuyu
+    const HN = 7;
+    for (let i = 0; i < HN; i++) {
+      const a = (i / HN) * Math.PI * 2 + rng() * 0.4, r = 17 + rng() * 9;
+      const cx = V.x + Math.cos(a) * r, cz = V.z + Math.sin(a) * r, ry = -a + Math.PI / 2, cs = Math.cos(ry), sn = Math.sin(ry);
+      const W = (lx, lz) => [cx + lx * cs + lz * sn, cz - lx * sn + lz * cs];
+      const hw = 2.6 + rng() * 0.8, hd = 2.2 + rng() * 0.6, wh = 1.4 + rng() * 1.6, mat = rng() < 0.5 ? stone : stone2;
+      // arka duvar sağlam, yan duvarlar yarım, ön duvar kapı boşluklu
+      let [x, z] = W(0, -hd); box(x, z, hw * 2, wh + 0.8, 0.35, ry, mat);
+      [x, z] = W(-hw, 0); box(x, z, 0.35, wh, hd * 2 * (0.6 + rng() * 0.4), ry, mat);
+      [x, z] = W(hw, -hd * 0.3); box(x, z, 0.35, wh * 0.7, hd * 1.2, ry, mat);
+      [x, z] = W(-hw * 0.6, hd); box(x, z, hw * 0.8, wh * 0.8, 0.35, ry, mat);
+      if (rng() < 0.6) { const rm = new THREE.Mesh(new THREE.BoxGeometry(hw * 1.6, 0.15, hd * 1.4), roofM); [x, z] = W(-0.5, -hd * 0.4); rm.position.set(x, this.heightAt(x, z) + wh + 0.4, z); rm.rotation.set(0.35, ry, 0.12); rm.castShadow = true; g.add(rm); }
+      if (rng() < 0.7) { [x, z] = W(hw * 0.4, hd * 0.2); const pl = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.08, 0.25), plank); pl.position.set(x, this.heightAt(x, z) + 0.06, z); pl.rotation.y = ry + rng(); g.add(pl); }
+      this.houses.push({ x: cx, z: cz, ry });
+    }
+    // kuyu
+    const well = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.2, 1.0, 10, 1, true), stone); well.material.side = THREE.DoubleSide;
+    well.position.set(V.x, this.heightAt(V.x, V.z) + 0.4, V.z); well.castShadow = true; g.add(well);
+    const water = new THREE.Mesh(new THREE.CircleGeometry(1.0, 10).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#1d3b4a' })); water.position.set(V.x, this.heightAt(V.x, V.z) + 0.6, V.z); g.add(water);
+    this.addCollider({ type: 'c', x: V.x, z: V.z, r: 1.25, yMin: -99, yMax: this.heightAt(V.x, V.z) + 1 });
+    for (const sd of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.15, 2.2, 0.15), plank); p.position.set(V.x + sd * 1.05, this.heightAt(V.x, V.z) + 1.1, V.z); g.add(p); }
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.15, 0.15), plank); beam.position.set(V.x, this.heightAt(V.x, V.z) + 2.2, V.z); g.add(beam);
+    // mezarlık: köyün dışında, zombilerin çıktığı yer
+    const gx = V.x + this.zones.dir[0] * -34, gz = V.z + this.zones.dir[1] * -34;
+    this.graveyard = { x: gx, z: gz };
+    for (let i = 0; i < 14; i++) {
+      const x = gx + (i % 5 - 2) * 2.6 + (rng() - 0.5) * 0.6, z = gz + (Math.floor(i / 5) - 1) * 3.2 + (rng() - 0.5) * 0.6;
+      const tilt = (rng() - 0.5) * 0.5;
+      const gs = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.0 + rng() * 0.4, 0.18), grave);
+      gs.position.set(x, this.heightAt(x, z) + 0.45, z); gs.rotation.set(tilt * 0.6, rng() * 0.3, tilt); gs.castShadow = true; g.add(gs);
+      const mound = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.18, 1.7), dirt); mound.position.set(x, this.heightAt(x, z) + 0.02, z + 1.0); g.add(mound);
+      this.graves.push({ x, z: z + 1 });
+    }
+    this.group.add(g);
+  }
+
+  // ------------------------------------------------------------ ağaç/kaya/çalı (biyomlara göre)
   buildNodes() {
     const rng = mulberry32((this.seed * 7919 + 13) >>> 0);
     const nodes = [];
     const sgrid = new Map();
-    const caps = { tree: 260, rock: 90, bush: 70 }, counts = { tree: 0, rock: 0, bush: 0 };
+    const caps = { pine: 1000, oak: 560, apple: 95, palm: 170, rock: 380, ore: 90, bush: 380 };
+    const counts = { pine: 0, oak: 0, apple: 0, palm: 0, rock: 0, ore: 0, bush: 0 };
     const near = (x, z, r) => {
       const cx = Math.floor(x / 6), cz = Math.floor(z / 6);
       for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
@@ -187,29 +326,41 @@ export class World {
       }
       return false;
     };
-    const sx = this.spawn.x, sz = this.spawn.z;
-    for (let i = 0; i < 5000; i++) {
-      const x = (rng() * 2 - 1) * HALF * 0.96, z = (rng() * 2 - 1) * HALF * 0.96;
+    const Z = this.zones, sp = this.spawn;
+    const dist = (x, z, c) => Math.sqrt((x - c.x) * (x - c.x) + (z - c.z) * (z - c.z));
+    for (let i = 0; i < 80000; i++) {
+      const x = (rng() * 2 - 1) * HALF * 0.95, z = (rng() * 2 - 1) * HALF * 0.95;
       const r1 = rng(), r2 = rng(), r3 = rng();
       const h = this.heightAt(x, z);
-      if (h < 0.9) continue;
-      if ((x - sx) * (x - sx) + (z - sz) * (z - sz) < 64) continue;
+      if (h < 0.3) continue;
+      const dS = dist(x, z, sp);
+      if (dS < 9 || dist(x, z, this.wreck) < 9 || dist(x, z, Z.raft) < 7 || dist(x, z, Z.village) < 36) continue;
       const slope = this.slopeAt(x, z);
-      const forest = this.noise(x * 0.026 + 500, z * 0.026 - 300) > 0;
-      const tT = forest ? 0.6 : 0.07, rT = tT + (forest ? 0.08 : 0.1), bT = rT + (forest ? 0.12 : 0.09);
-      let kind = null, cat = null;
-      if (r1 < tT) { if (slope < 2.6 && h < 19) { kind = h > 10 || r2 < 0.5 ? 'pine' : 'oak'; cat = 'tree'; } }
-      else if (r1 < rT) { if (h < 22) { kind = 'rock'; cat = 'rock'; } }
-      else if (r1 < bT) { if (h < 12 && slope < 2) { kind = 'bush'; cat = 'bush'; } }
-      if (!kind || counts[cat] >= caps[cat]) continue;
-      const sp = kind === 'rock' ? 3.4 : kind === 'bush' ? 2.4 : 3.0;
-      if (near(x, z, sp)) continue;
-      counts[cat]++;
-      const s = kind === 'rock' ? 0.75 + r3 * 0.95 : 0.8 + r3 * 0.55;
+      const dF = dist(x, z, Z.forest);
+      const dFa = dist(x, z, Z.farm);
+      const forest = this.noise(x * 0.009 + 500, z * 0.009 - 300) + (dF < 95 ? (1 - dF / 95) * 1.4 : 0) - (dS < 52 ? (1 - dS / 52) * 1.2 : 0) - (dFa < 70 ? (1 - dFa / 70) * 1.3 : 0);
+      let kind = null;
+      if (h < 1.4) { if (r1 < 0.14 && h > 0.4 && slope < 1.6) kind = 'palm'; else if (r1 < 0.16) kind = 'rock'; }
+      else if (h > 11) { if (r1 < 0.07) kind = 'rock'; else if (r1 < (dist(x, z, Z.peak) < 90 ? 0.11 : 0.085)) kind = 'ore'; else if (r1 < 0.16 && slope < 2.6 && h < 21) kind = 'pine'; }
+      else if (forest > 0.25) { if (r1 < 0.5) { if (slope < 2.6) kind = r2 < 0.55 ? 'pine' : 'oak'; } else if (r1 < 0.54) kind = 'bush'; else if (r1 < 0.57) kind = 'rock'; else if (r1 < 0.58 && h > 7) kind = 'ore'; }
+      else {
+        const nearSpawn = dS < 60 || dFa < 60;
+        if (r1 < (nearSpawn ? 0.05 : 0.012)) kind = 'apple';
+        else if (r1 < (nearSpawn ? 0.12 : 0.06)) kind = 'bush';
+        else if (r1 < (nearSpawn ? 0.15 : 0.1)) kind = 'oak';
+        else if (r1 < (nearSpawn ? 0.16 : 0.12)) kind = 'rock';
+        else if (r1 < 0.135 && !nearSpawn) kind = 'pine';
+      }
+      if (!kind || counts[kind] >= caps[kind]) continue;
+      if ((kind === 'pine' || kind === 'oak' || kind === 'apple') && (slope > 2.6 || h > 19)) continue;
+      const spc = kind === 'rock' || kind === 'ore' ? 3.4 : kind === 'bush' ? 2.4 : kind === 'apple' ? 4.5 : 3.0;
+      if (near(x, z, spc)) continue;
+      counts[kind]++;
+      const s = kind === 'rock' || kind === 'ore' ? 0.75 + r3 * 0.8 : 0.8 + r3 * 0.5;
       const n = {
-        id: nodes.length, kind, x, z, y: h, s, rot: r2 * Math.PI * 2, sp,
-        maxHp: kind === 'bush' ? 3 : 12, hp: 0, alive: true,
-        r: kind === 'rock' ? 1.05 * s : kind === 'bush' ? 0.8 * s : 0.42 * s,
+        id: nodes.length, kind, x, z, y: h, s, rot: r2 * Math.PI * 2, sp: spc,
+        maxHp: NODE_KINDS[kind].hp, hp: 0, alive: true,
+        r: kind === 'rock' || kind === 'ore' ? 1.05 * s : kind === 'bush' ? 0.8 * s : kind === 'palm' ? 0.3 * s : 0.42 * s,
         shake: 0, sdx: 0, sdz: 0, grow: 1, inst: 0, col: null,
       };
       n.hp = n.maxHp;
@@ -221,6 +372,15 @@ export class World {
     this.nodes = nodes;
 
     // geometriler
+    const palmTrunk = [];
+    for (let i = 0; i < 6; i++) palmTrunk.push(new THREE.CylinderGeometry(0.2 - i * 0.015, 0.24 - i * 0.015, 0.95, 6).rotateZ(-0.08 - i * 0.025).translate(0.05 + i * i * 0.025, 0.45 + i * 0.9, 0));
+    const palmLeaf = [];
+    for (let i = 0; i < 7; i++) palmLeaf.push(new THREE.BoxGeometry(0.55, 0.05, 2.6).translate(0, 0, 1.25).rotateX(0.45).rotateY((i / 7) * Math.PI * 2).translate(0.9, 5.4, 0));
+    const coco = [[0.75, 5.1, 0.25], [1.05, 5.05, -0.15], [0.85, 5.0, -0.3]].map(([x, y, z]) => new THREE.IcosahedronGeometry(0.17, 0).translate(x, y, z));
+    const apples = [[1.3, 3.3, 0.6], [-1.2, 3.5, 0.5], [0.4, 4.4, 0.9], [-0.5, 2.7, 1.3], [1.0, 2.6, -1.0], [-1.1, 3.0, -0.9], [0.2, 3.9, -1.4], [1.6, 3.8, -0.2], [-0.3, 4.6, -0.5]]
+      .map(([x, y, z]) => new THREE.IcosahedronGeometry(0.17, 0).translate(x, y, z));
+    const specks = [[0.6, 0.75, 0.5], [-0.7, 0.6, 0.4], [0.2, 0.95, -0.5], [-0.4, 0.5, -0.7], [0.9, 0.35, -0.3], [-0.95, 0.35, -0.1]]
+      .map(([x, y, z]) => new THREE.BoxGeometry(0.22, 0.22, 0.22).rotateY(x * 3).translate(x, y, z));
     const GEO = {
       pineTrunk: new THREE.CylinderGeometry(0.2, 0.3, 1.8, 6).translate(0, 0.9, 0),
       pineLeaf: mergeGeos([
@@ -235,7 +395,12 @@ export class World {
         new THREE.IcosahedronGeometry(1.1, 0).translate(-0.8, 3.0, -0.5),
         new THREE.IcosahedronGeometry(1.0, 0).translate(0.1, 4.1, -0.2),
       ]),
+      apples: mergeGeos(apples),
+      palmTrunk: mergeGeos(palmTrunk),
+      palmLeaf: mergeGeos(palmLeaf),
+      coco: mergeGeos(coco),
       rock: new THREE.DodecahedronGeometry(1, 0).scale(1.25, 0.8, 1.05).translate(0, 0.3, 0),
+      specks: mergeGeos(specks),
       bush: mergeGeos([
         new THREE.IcosahedronGeometry(0.8, 0).translate(0, 0.55, 0),
         new THREE.IcosahedronGeometry(0.6, 0).translate(0.5, 0.45, 0.2),
@@ -246,12 +411,15 @@ export class World {
     };
     this.GEO = GEO;
     this.matTrunk = new THREE.MeshLambertMaterial({ color: '#5e4630', flatShading: true });
+    const palmTrunkMat = new THREE.MeshLambertMaterial({ color: '#9c7a4e', flatShading: true });
     const white = new THREE.MeshLambertMaterial({ color: '#ffffff', flatShading: true });
     this.matWhite = white;
-    const berryMat = new THREE.MeshLambertMaterial({ color: '#d42a44', flatShading: true, emissive: '#3a0008' });
-    this.matBerry = berryMat;
+    const berryMat = new THREE.MeshLambertMaterial({ color: '#3d4fd0', flatShading: true, emissive: '#0a1040' });
+    const appleMat = new THREE.MeshLambertMaterial({ color: '#e0322b', flatShading: true, emissive: '#300000' });
+    const cocoMat = new THREE.MeshLambertMaterial({ color: '#6b4423', flatShading: true });
+    const speckMat = new THREE.MeshLambertMaterial({ color: '#f0b429', flatShading: true, emissive: '#5a3a00' });
 
-    const kinds = { pine: [], oak: [], rock: [], bush: [] };
+    const kinds = { pine: [], oak: [], apple: [], palm: [], rock: [], ore: [], bush: [] };
     for (const n of nodes) { n.inst = kinds[n.kind].length; kinds[n.kind].push(n); }
     const mk = (geo, count, material, shadow = true) => {
       const im = new THREE.InstancedMesh(geo, material, Math.max(1, count));
@@ -260,37 +428,44 @@ export class World {
       this.group.add(im);
       return im;
     };
+    const K = kinds;
     this.im = {
-      pineTrunk: mk(GEO.pineTrunk, kinds.pine.length, this.matTrunk),
-      pineLeaf: mk(GEO.pineLeaf, kinds.pine.length, white),
-      oakTrunk: mk(GEO.oakTrunk, kinds.oak.length, this.matTrunk),
-      oakLeaf: mk(GEO.oakLeaf, kinds.oak.length, white),
-      rock: mk(GEO.rock, kinds.rock.length, white),
-      bush: mk(GEO.bush, kinds.bush.length, white),
-      berry: mk(GEO.berry, kinds.bush.length, berryMat, false),
+      pine: [mk(GEO.pineTrunk, K.pine.length, this.matTrunk), mk(GEO.pineLeaf, K.pine.length, white)],
+      oak: [mk(GEO.oakTrunk, K.oak.length, this.matTrunk), mk(GEO.oakLeaf, K.oak.length, white)],
+      apple: [mk(GEO.oakTrunk, K.apple.length, this.matTrunk), mk(GEO.oakLeaf, K.apple.length, white), mk(GEO.apples, K.apple.length, appleMat, false)],
+      palm: [mk(GEO.palmTrunk, K.palm.length, palmTrunkMat), mk(GEO.palmLeaf, K.palm.length, white), mk(GEO.coco, K.palm.length, cocoMat, false)],
+      rock: [mk(GEO.rock, K.rock.length, white)],
+      ore: [mk(GEO.rock, K.ore.length, white), mk(GEO.specks, K.ore.length, speckMat, false)],
+      bush: [mk(GEO.bush, K.bush.length, white), mk(GEO.berry, K.bush.length, berryMat, false)],
     };
-    const pc = [new THREE.Color('#2f6b3a'), new THREE.Color('#285f34'), new THREE.Color('#3a7a40')];
-    const oc = [new THREE.Color('#4c8a35'), new THREE.Color('#5a9a3a'), new THREE.Color('#41782e'), new THREE.Color('#c27a2a'), new THREE.Color('#d49a2a')];
-    const rc = [new THREE.Color('#8b8b88'), new THREE.Color('#7b7a76'), new THREE.Color('#999890')];
-    const bc = [new THREE.Color('#3f7d36'), new THREE.Color('#4a8c3c')];
-    for (const n of kinds.pine) { n.col = pc[Math.floor(Math.random() * pc.length)]; this.im.pineLeaf.setColorAt(n.inst, n.col); }
-    for (const n of kinds.oak) { n.col = oc[Math.random() < 0.1 ? 3 + Math.floor(Math.random() * 2) : Math.floor(Math.random() * 3)]; this.im.oakLeaf.setColorAt(n.inst, n.col); }
-    for (const n of kinds.rock) { n.col = rc[Math.floor(Math.random() * rc.length)]; this.im.rock.setColorAt(n.inst, n.col); }
-    for (const n of kinds.bush) { n.col = bc[Math.floor(Math.random() * bc.length)]; this.im.bush.setColorAt(n.inst, n.col); }
+    const pick = (a) => a[Math.floor(Math.random() * a.length)];
+    const C = (h) => new THREE.Color(h);
+    const pc = [C('#2f6b3a'), C('#285f34'), C('#3a7a40')];
+    const oc = [C('#4c8a35'), C('#5a9a3a'), C('#41782e'), C('#c27a2a'), C('#d49a2a')];
+    const ac = [C('#5aa83c'), C('#64b347')];
+    const palmc = [C('#4f9a3a'), C('#5fae45')];
+    const rc = [C('#8b8b88'), C('#7b7a76'), C('#999890')];
+    const orc = [C('#5b4a3c'), C('#4e4034')];
+    const bc = [C('#3f7d36'), C('#4a8c3c')];
+    for (const n of K.pine) { n.col = pick(pc); this.im.pine[1].setColorAt(n.inst, n.col); }
+    for (const n of K.oak) { n.col = oc[Math.random() < 0.1 ? 3 + Math.floor(Math.random() * 2) : Math.floor(Math.random() * 3)]; this.im.oak[1].setColorAt(n.inst, n.col); }
+    for (const n of K.apple) { n.col = pick(ac); this.im.apple[1].setColorAt(n.inst, n.col); }
+    for (const n of K.palm) { n.col = pick(palmc); this.im.palm[1].setColorAt(n.inst, n.col); }
+    for (const n of K.rock) { n.col = pick(rc); this.im.rock[0].setColorAt(n.inst, n.col); }
+    for (const n of K.ore) { n.col = pick(orc); this.im.ore[0].setColorAt(n.inst, n.col); }
+    for (const n of K.bush) { n.col = pick(bc); this.im.bush[0].setColorAt(n.inst, n.col); }
 
     for (const n of nodes) {
       this.updateNode(n);
-      // hedefleme ızgarası
       const k = key(Math.floor(n.x / GC), Math.floor(n.z / GC));
       if (!this.nodeGrid.has(k)) this.nodeGrid.set(k, []);
       this.nodeGrid.get(k).push(n);
-      // çarpışma
       if (n.kind !== 'bush') { n.coll = { type: 'c', x: n.x, z: n.z, r: n.r, node: n }; this.addCollider(n.coll); }
     }
   }
 
   updateNode(n) {
-    const im = this.im;
+    const parts = this.im[n.kind];
     let tx = 0, tz = 0;
     if (n.shake > 0) {
       const k = n.shake / 0.35;
@@ -300,22 +475,23 @@ export class World {
     TMP.position.set(n.x, n.y - 0.15, n.z);
     TMP.rotation.set(tx, n.rot, tz);
     const g = n.grow;
-    if (n.kind === 'pine' || n.kind === 'oak') {
-      const T = n.kind === 'pine' ? im.pineTrunk : im.oakTrunk;
-      const L = n.kind === 'pine' ? im.pineLeaf : im.oakLeaf;
-      if (n.alive) TMP.scale.set(n.s * g, n.s * g, n.s * g); else TMP.scale.set(n.s, n.s * 0.2, n.s);
-      TMP.updateMatrix(); T.setMatrixAt(n.inst, TMP.matrix); T.instanceMatrix.needsUpdate = true;
-      TMP.scale.setScalar(n.alive ? n.s * g : 0);
-      TMP.updateMatrix(); L.setMatrixAt(n.inst, TMP.matrix); L.instanceMatrix.needsUpdate = true;
-    } else if (n.kind === 'rock') {
+    const set = (im, sx, sy, sz) => { TMP.scale.set(sx, sy, sz); TMP.updateMatrix(); im.setMatrixAt(n.inst, TMP.matrix); im.instanceMatrix.needsUpdate = true; };
+    if (NODE_KINDS[n.kind].fruit) {
+      const s = n.s, k = n.alive ? s * g : 0;
+      set(parts[0], s, s, s); set(parts[1], s, s, s); set(parts[2], k, k, k);
+    } else if (NODE_KINDS[n.kind].tree) {
+      const a = n.alive, s = n.s;
+      if (a) set(parts[0], s * g, s * g, s * g); else set(parts[0], s, s * 0.2, s);
+      set(parts[1], a ? s * g : 0, a ? s * g : 0, a ? s * g : 0);
+      if (parts[2]) set(parts[2], a ? s * g : 0, a ? s * g : 0, a ? s * g : 0);
+    } else if (n.kind === 'rock' || n.kind === 'ore') {
       const k = n.alive ? n.s * (0.5 + 0.5 * n.hp / n.maxHp) * g : 0;
-      TMP.scale.set(k, k, k);
-      TMP.updateMatrix(); im.rock.setMatrixAt(n.inst, TMP.matrix); im.rock.instanceMatrix.needsUpdate = true;
+      for (const im of parts) set(im, k, k, k);
     } else {
-      TMP.scale.setScalar(n.s);
-      TMP.updateMatrix(); im.bush.setMatrixAt(n.inst, TMP.matrix); im.bush.instanceMatrix.needsUpdate = true;
-      TMP.scale.setScalar(n.alive ? n.s * g : 0);
-      TMP.updateMatrix(); im.berry.setMatrixAt(n.inst, TMP.matrix); im.berry.instanceMatrix.needsUpdate = true;
+      const b = n.alive ? n.s : n.s * 0.75;
+      set(parts[0], b, b, b);
+      const k = n.alive && n.hp >= n.maxHp ? n.s * g : 0;
+      set(parts[1], k, k, k);
     }
   }
 
@@ -332,29 +508,29 @@ export class World {
     const was = n.alive;
     n.hp = hp; n.alive = !!alive;
     if (was && !n.alive) {
-      if ((n.kind === 'pine' || n.kind === 'oak') && !instant) this.fellTree(n, fromX ?? n.x - 1, fromZ ?? n.z);
-      if (n.kind === 'rock' && n.coll) n.coll.active = false;
+      if (NODE_KINDS[n.kind].tree && !NODE_KINDS[n.kind].fruit && !instant) this.fellTree(n, fromX ?? n.x - 1, fromZ ?? n.z);
+      if ((n.kind === 'rock' || n.kind === 'ore') && n.coll) n.coll.active = false;
       n.shake = 0;
     } else if (!was && n.alive) {
       n.grow = instant ? 1 : 0.02;
       if (!instant) this.active.add(n);
-      if (n.coll) n.coll.active = true;
+      if (n.coll && !NODE_KINDS[n.kind].fruit) n.coll.active = true;
     }
     this.updateNode(n);
   }
 
   fellTree(n, fx, fz) {
-    const pine = n.kind === 'pine';
+    const parts = this.im[n.kind];
     const outer = new THREE.Group();
     outer.position.set(n.x, n.y - 0.15, n.z);
     outer.rotation.y = Math.atan2(n.x - fx, n.z - fz);
     const inner = new THREE.Group(); outer.add(inner);
-    const trunk = new THREE.Mesh(pine ? this.GEO.pineTrunk : this.GEO.oakTrunk, this.matTrunk);
     const lm = new THREE.MeshLambertMaterial({ color: n.col, flatShading: true, transparent: true });
-    const leaves = new THREE.Mesh(pine ? this.GEO.pineLeaf : this.GEO.oakLeaf, lm);
-    for (const m of [trunk, leaves]) { m.scale.setScalar(n.s); m.rotation.y = n.rot - outer.rotation.y; m.castShadow = true; inner.add(m); }
+    const ms = [new THREE.Mesh(parts[0].geometry, parts[0].material), new THREE.Mesh(parts[1].geometry, lm)];
+    if (parts[2]) ms.push(new THREE.Mesh(parts[2].geometry, parts[2].material));
+    for (const m of ms) { m.scale.setScalar(n.s); m.rotation.y = n.rot - outer.rotation.y; m.castShadow = true; inner.add(m); }
     this.group.add(outer);
-    this.anims.push({ outer, inner, lm, t: 0, n, impact: false, h: (pine ? 4.2 : 3.4) * n.s });
+    this.anims.push({ outer, inner, lm, t: 0, n, impact: false, h: (n.kind === 'pine' ? 4.2 : n.kind === 'palm' ? 5 : 3.4) * n.s });
   }
 
   // ------------------------------------------------------------ çimen
@@ -382,15 +558,17 @@ export class World {
         transformed.z += cos(uTime * 1.4 + ph) * 0.08 * position.y;
         #endif`);
     };
-    const COUNT = 5000;
+    const COUNT = 16000;
     const im = new THREE.InstancedMesh(g, m, COUNT);
     const cols = [new THREE.Color('#6fae4c'), new THREE.Color('#5e9c40'), new THREE.Color('#86bf5a'), new THREE.Color('#a3c45a')];
     const flowers = [new THREE.Color('#f2e14a'), new THREE.Color('#f5f5f5'), new THREE.Color('#c77ad8')];
     let c = 0;
     for (let i = 0; i < COUNT * 4 && c < COUNT; i++) {
-      const x = (Math.random() * 2 - 1) * HALF * 0.9, z = (Math.random() * 2 - 1) * HALF * 0.9;
+      // çimen çoğunlukla çayırlarda yoğun
+      const zc = i % 5 === 0 ? this.spawn : i % 5 === 1 ? this.zones.farm : null;
+      const x = zc ? zc.x + (Math.random() * 2 - 1) * 110 : (Math.random() * 2 - 1) * HALF * 0.9, z = zc ? zc.z + (Math.random() * 2 - 1) * 110 : (Math.random() * 2 - 1) * HALF * 0.9;
       const h = this.heightAt(x, z);
-      if (h < 1.2 || h > 10 || this.slopeAt(x, z) > 2.2) continue;
+      if (h < 1.3 || h > 11 || this.slopeAt(x, z) > 2.2) continue;
       TMP.position.set(x, h - 0.05, z);
       TMP.rotation.set(0, Math.random() * 6.28, 0);
       const s = 0.7 + Math.random() * 0.8;
@@ -529,6 +707,7 @@ export class World {
       if (o.material && !seen.has(o.material)) { seen.add(o.material); o.material.dispose(); }
     });
     for (const g of Object.values(this.GEO)) g.dispose();
+    this.colGrid.clear(); this.nodeGrid.clear();
   }
 }
 

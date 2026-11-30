@@ -106,6 +106,15 @@ export const sfx = {
   build(v = 1) { tone(320, 0.08, { type: 'square', vol: 0.06 * v }); noise(0.08, { freq: 500, q: 2, vol: 0.4 * v, delay: 0.02 }); tone(160, 0.15, { type: 'triangle', vol: 0.25 * v, slide: -40, delay: 0.05 }); },
   spring(v = 1) { tone(140, 0.5, { type: 'triangle', vol: 0.3 * v, slide: 900 }); },
   ui() { tone(880, 0.04, { type: 'square', vol: 0.04 }); },
+  // zombi inlemesi: kısık, titreyen alçak ses
+  groan(v = 1) { const f = 85 + Math.random() * 35; tone(f, 1.0, { type: 'sawtooth', vol: 0.09 * v, slide: -25, a: 0.25 }); tone(f * 1.48, 0.9, { type: 'square', vol: 0.025 * v, slide: -30, a: 0.25 }); noise(0.8, { freq: 420, q: 3, vol: 0.06 * v, sweep: -150, a: 0.25 }); },
+  twang(v = 1) { tone(196, 0.25, { type: 'triangle', vol: 0.22 * v, slide: -60 }); noise(0.12, { freq: 2400, q: 1, vol: 0.18 * v, sweep: -1600 }); },
+  sizzle(v = 1) { noise(1.2, { freq: 4200, type: 'highpass', q: 0.4, vol: 0.16 * v, a: 0.05 }); },
+  animal(k, v = 1) {
+    if (k === 'cow') { tone(150, 0.9, { type: 'sawtooth', vol: 0.12 * v, slide: -40, a: 0.15 }); tone(110, 0.9, { type: 'square', vol: 0.03 * v, slide: -20, a: 0.15 }); }
+    else if (k === 'sheep') { for (let i = 0; i < 4; i++) tone(420 - i * 10, 0.12, { type: 'sawtooth', vol: 0.07 * v, delay: i * 0.1 }); }
+    else { for (let i = 0; i < 3; i++) tone(900 + Math.random() * 300, 0.07, { type: 'square', vol: 0.05 * v, slide: -300, delay: i * 0.09 }); }
+  },
   deny() { tone(160, 0.12, { type: 'square', vol: 0.06, slide: -40 }); },
 };
 

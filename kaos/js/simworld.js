@@ -1,12 +1,19 @@
 // Ev sahibi simülasyonuna eklenen dünya özellikleri: kaynaklar, yapılar, tuzaklar,
 // fizik nesneleri (varil/sandık), patlamalar, taşıma-fırlatma ve kayıt.
-import { PIECES, WALL_H } from './structures.js';
+import { PIECES } from './structures.js';
 import { HALF, WATER } from './world.js';
+import { ITEM_KINDS, ITEM_GIVES } from './items.js';
 
 const r2 = (v) => Math.round(v * 100) / 100;
 const PROP = { barrel: { r: 0.42, hp: 20, mass: 1 }, crate: { r: 0.45, hp: 25, mass: 1.4 } };
 const BOOM_R0 = 5.2;
-export const SAVE_KEY = 'kaos.save.v1';
+const CHEST_KEYS = ['wood', 'stone', 'fiber', 'ore', 'feather', 'arrow', 'apple', 'berry', 'coconut', 'mushroom', 'redshroom', 'meat', 'chicken', 'steak', 'cchicken'];
+export const SAVE_KEY = 'kaos.save.v2';
+// Kurtuluş salı için takımca toplanacak malzemeler
+export const RAFT_NEED = { wood: 50, fiber: 20, stone: 15, ore: 5 };
+const REGROW = { pine: 90, oak: 90, palm: 90, apple: 70, rock: 120, ore: 150, bush: 60 };
+// adada hep bulunsun istenen yer eşyaları
+const ITEM_TARGET = { stick: 70, pebble: 55, mushroom: 45, redshroom: 12 };
 
 export const WorldSim = {
   initWorld(opts) {
@@ -16,19 +23,96 @@ export const WorldSim = {
     this.structs = new Map(); this.sid = 1;
     this.props = new Map(); this.oid = 1;
     this.surface = () => -Infinity; // yapıların yürünebilir yüzeyi (main.js bağlar)
-    this.saveT = 10; this.dirty = false; this.secT = 0;
+    this.saveT = 10; this.dirty = false; this.secT = 0; this.itemT = 0;
+    this.items = new Map(); this.iid = 1; this.newItems = [];
+    this.raft = { wood: 0, fiber: 0, stone: 0, ore: 0 }; this.won = false;
     if (opts.save && opts.save.structs) for (const s of opts.save.structs) { const d = { ...s, id: this.sid++ }; this.structs.set(d.id, d); }
-    // adaya dağılmış variller ve sandıklar
-    for (let i = 0; i < 16; i++) this.spawnProp(i % 2 ? 'crate' : 'barrel');
+    if (opts.save && opts.save.raft) for (const k in this.raft) this.raft[k] = Math.max(0, Math.min(RAFT_NEED[k], opts.save.raft[k] | 0));
+    // uçak enkazının yanında hazır bir kamp ateşi (doğma ve iyileşme noktası)
+    const cf = W.camp;
+    if (![...this.structs.values()].some((s) => s.k === 'fire' && Math.hypot(s.x - cf.x, s.z - cf.z) < 6)) {
+      const s = { id: this.sid++, k: 'fire', x: r2(cf.x), y: r2(W.heightAt(cf.x, cf.z)), z: r2(cf.z), ry: 0, hp: PIECES.fire.hp, owner: 'h', camp: 1 };
+      this.structs.set(s.id, s);
+    }
+    // adaya dağılmış variller ve sandıklar (başlangıç çayırından uzakta)
+    for (let i = 0; i < 10; i++) this.spawnProp(i % 2 ? 'crate' : 'barrel');
+    // uçaktan düşen erzak sandığı: kırınca biraz yiyecek ve lif çıkar
+    const wr = W.wreck, wc = this.spawnProp('crate', wr.x + Math.sin(wr.ry) * 5.5 + Math.cos(wr.ry) * 2, wr.z + Math.cos(wr.ry) * 5.5 - Math.sin(wr.ry) * 2);
+    wc.gold = 1; wc.hp = 18; wc.loot = { apple: 2, fiber: 2, wood: 2 };
+    // köyün yıkık evlerinde ganimet sandıkları (oklar, lif, yiyecek)
+    for (const h of W.houses) { const o = this.spawnProp('crate', h.x + (Math.random() - 0.5) * 1.5, h.z + (Math.random() - 0.5) * 1.5); o.loot = Math.random() < 0.5 ? { arrow: 6, fiber: 2 } : { steak: 1, stone: 3, feather: 2 }; }
+    // yerdeki eşyalar: elma ağaçlarının altına elmalar, her yere dal/çakıl/mantar
+    for (const n of W.nodes) if (n.kind === 'apple') this.dropItems('apple', n.x, n.z, 1 + (Math.random() < 0.5 ? 1 : 0), 1.4, 3);
+    for (const k in ITEM_TARGET) for (let i = 0; i < ITEM_TARGET[k]; i++) this.scatter(k);
+  },
+
+  // ------------------------------------------------------------ yer eşyaları
+  addItem(k, x, z) {
+    if (this.items.size >= 900) return null;
+    const it = { id: this.iid++, k, x: r2(x), z: r2(z) };
+    this.items.set(it.id, it);
+    this.newItems.push([it.id, ITEM_KINDS.indexOf(k), it.x, it.z]);
+    return it;
+  },
+  dropItems(k, x, z, n, rMin, rMax) {
+    for (let i = 0; i < n; i++) {
+      for (let t = 0; t < 8; t++) {
+        const a = Math.random() * 6.28, r = rMin + Math.random() * (rMax - rMin), px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
+        if (this.world.heightAt(px, pz) < 0.15 || this.world.overlaps(px, pz, 0.25)) continue;
+        this.addItem(k, px, pz); break;
+      }
+    }
+  },
+  scatter(k) {
+    const W = this.world, Z = W.zones, sp = W.spawn;
+    for (let t = 0; t < 25; t++) {
+      let c = null, R = HALF * 0.85;
+      if (k === 'mushroom') { c = Math.random() < 0.65 ? Z.forest : sp; R = c === sp ? 75 : 65; }
+      else if (k === 'stick' || k === 'pebble') { if (Math.random() < 0.55) { c = sp; R = 55; } }
+      let x, z;
+      if (c) { const a = Math.random() * 6.28, r = 5 + Math.random() * R; x = c.x + Math.cos(a) * r; z = c.z + Math.sin(a) * r; }
+      else { x = (Math.random() * 2 - 1) * R; z = (Math.random() * 2 - 1) * R; }
+      const h = W.heightAt(x, z);
+      if (h < 0.6 || h > 18 || W.slopeAt(x, z) > 2.2 || W.overlaps(x, z, 0.4) || Math.hypot(x - sp.x, z - sp.z) < 4) continue;
+      return this.addItem(k, x, z);
+    }
+    return null;
+  },
+  pick(pid, id) {
+    const it = this.items.get(id), p = this.players.get(pid);
+    if (!it || !p || p.dead || Math.hypot(it.x - p.x, it.z - p.z) > 3.2) return;
+    this.items.delete(id);
+    this.give(pid, ITEM_GIVES[it.k]);
+    this.emit('*', { t: 'idel', id, by: pid });
+  },
+  itemList() { return [...this.items.values()].map((it) => [it.id, ITEM_KINDS.indexOf(it.k), it.x, it.z]); },
+
+  // ------------------------------------------------------------ kurtuluş salı
+  raftPut(pid, items) {
+    const p = this.players.get(pid), R = this.world.zones.raft;
+    if (!p || !items || Math.hypot(p.x - R.x, p.z - R.z) > 9) { if (items) this.give(pid, items); return; }
+    const back = {}; let put = 0;
+    for (const k in RAFT_NEED) {
+      const n = Math.max(0, Math.min(999, items[k] | 0));
+      const use = Math.min(n, RAFT_NEED[k] - this.raft[k]);
+      this.raft[k] += use; put += use;
+      if (n - use > 0) back[k] = n - use;
+    }
+    if (Object.keys(back).length) this.give(pid, back);
+    if (!put) return;
+    this.dirty = true;
+    const done = Object.keys(RAFT_NEED).every((k) => this.raft[k] >= RAFT_NEED[k]);
+    this.emit('*', { t: 'raft', r: { ...this.raft }, by: pid, n: put });
+    if (done && !this.won) { this.won = true; this.emit('*', { t: 'win', day: this.day, secs: Math.round(this.t) }); }
   },
 
   spawnProp(k, x, z, y) {
     const W = this.world;
     if (x === undefined) {
       for (let t = 0; t < 30; t++) {
-        const a = Math.random() * 6.28, r = 8 + Math.random() * HALF * 0.6;
+        const a = Math.random() * 6.28, r = 30 + Math.random() * HALF * 0.75;
         x = W.spawn.x + Math.cos(a) * r; z = W.spawn.z + Math.sin(a) * r;
-        if (W.heightAt(x, z) > 0.8 && W.slopeAt(x, z) < 1.5 && !W.overlaps(x, z, 0.6)) break;
+        if (W.heightAt(x, z) > 0.8 && W.slopeAt(x, z) < 1.5 && !W.overlaps(x, z, 0.6) && Math.hypot(x, z) < HALF - 20) break;
       }
     }
     const o = { id: this.oid++, k, x, z, y: y ?? W.heightAt(x, z), vx: 0, vy: 0, vz: 0, ry: Math.random() * 6.28, roll: 0, hp: PROP[k].hp, fuse: -1, carriedBy: null, thrown: 0, by: '' };
@@ -71,17 +155,30 @@ export const WorldSim = {
       if (d - n.r > A.reach || (d > n.r + 0.6 && (dx * fx + dz * fz) / d < 0.3)) continue;
       if (d - n.r < bd) { bd = d - n.r; best = n; }
     }
-    if (best) this.hitNode(pid, best, kind === 'heavy' ? 3 : 1, x, z);
+    if (best) this.hitNode(pid, best, A.chop || 1, x, z);
     return best ? 1 : 0;
   },
 
   hitNode(pid, n, power, fromX, fromZ) {
-    const s = this.ns[n.id];
-    let give = {};
-    if (n.kind === 'bush') { this.emit(pid, { t: 'heal', amt: 12 }); s.hp -= 1; }
-    else { const k = n.kind === 'rock' ? 'stone' : 'wood'; const amt = Math.min(power, s.hp); s.hp -= power; give[k] = amt; }
-    if (s.hp <= 0) { s.hp = 0; s.alive = false; s.at = this.t + (n.kind === 'rock' ? 120 : n.kind === 'bush' ? 60 : 90); this.deadNodes.add(n.id); }
-    if (Object.keys(give).length) this.give(pid, give);
+    const s = this.ns[n.id], K = n.kind;
+    const give = {};
+    if (K === 'apple') { // elma ağacı kesilmez: sallanınca elmalar yere düşer
+      if (s.alive) { this.dropItems('apple', n.x, n.z, 3 + (Math.random() < 0.5 ? 1 : 0), 1.3, 3.2); s.alive = false; s.at = this.t + REGROW.apple; this.deadNodes.add(n.id); }
+    } else if (s.alive) {
+      if (K === 'bush' && s.hp >= n.maxHp) this.dropItems('berry', n.x, n.z, 2, 0.9, 1.9);
+      const amt = Math.min(power, s.hp); s.hp -= power;
+      if (K === 'bush') give.fiber = amt;
+      else if (K === 'rock') give.stone = amt;
+      else if (K === 'ore') give.stone = Math.ceil(amt / 2);
+      else give.wood = amt;
+      if (s.hp <= 0) {
+        s.hp = 0; s.alive = false; s.at = this.t + REGROW[K]; this.deadNodes.add(n.id);
+        if (K === 'ore') give.ore = 3;
+        if (K === 'palm') this.dropItems('coconut', n.x, n.z, 2, 1.5, 4);
+        if (K === 'pine' || K === 'oak') this.dropItems('stick', n.x, n.z, 1, 1.5, 3.5);
+      }
+    }
+    if (pid && Object.keys(give).length) this.give(pid, give);
     this.emit('*', { t: 'node', id: n.id, hp: s.hp, alive: s.alive ? 1 : 0, by: pid, x: r2(fromX), z: r2(fromZ) });
   },
 
@@ -114,7 +211,7 @@ export const WorldSim = {
   chestOp(pid, m) {
     const s = this.structs.get(m.id), p = this.players.get(pid);
     if (!s || s.k !== 'chest' || !p || Math.hypot(s.x - p.x, s.z - p.z) > 3.5) return;
-    if (m.op === 'put') { for (const k of ['wood', 'stone']) { const n = Math.max(0, Math.min(999, m.items?.[k] | 0)); s.inv[k] += n; } }
+    if (m.op === 'put') { for (const k in m.items || {}) { if (!CHEST_KEYS.includes(k)) continue; const n = Math.max(0, Math.min(999, m.items[k] | 0)); s.inv[k] = (s.inv[k] || 0) + n; } }
     else if (m.op === 'take') { this.give(pid, { ...s.inv }); s.inv = { wood: 0, stone: 0 }; }
     this.dirty = true;
     this.emit('*', { t: 'sup', id: s.id, inv: s.inv });
@@ -166,7 +263,7 @@ export const WorldSim = {
     if (o.k === 'barrel') { if (o.fuse < 0) o.fuse = 0.35; o.by = by || o.by; return; }
     this.props.delete(o.id);
     this.emit('*', { t: 'obreak', id: o.id, x: r2(o.x), y: r2(o.y), z: r2(o.z), gold: o.gold || 0 });
-    if (by && this.players.has(by)) this.give(by, o.loot || { wood: 3 });
+    if (by && this.players.has(by)) this.give(by, o.loot || { wood: 3, fiber: 1 });
   },
 
   explode(o) {
@@ -211,8 +308,15 @@ export const WorldSim = {
     if (this.secT <= 0) {
       this.secT = 1;
       for (const i of this.deadNodes) { const s = this.ns[i]; if (this.t >= s.at) { s.alive = true; s.hp = W.nodes[i].maxHp; this.deadNodes.delete(i); this.emit('*', { t: 'node', id: i, hp: s.hp, alive: 1 }); } }
-      if (this.props.size < 10) this.spawnProp(Math.random() < 0.5 ? 'barrel' : 'crate');
+      if (this.props.size < 8) this.spawnProp(Math.random() < 0.5 ? 'barrel' : 'crate');
     }
+    this.itemT -= dt;
+    if (this.itemT <= 0) { // eksilen dal/çakıl/mantarlar yavaşça yeniden çıkar
+      this.itemT = 6;
+      const cnt = {}; for (const it of this.items.values()) cnt[it.k] = (cnt[it.k] || 0) + 1;
+      for (const k in ITEM_TARGET) if ((cnt[k] || 0) < ITEM_TARGET[k]) this.scatter(k);
+    }
+    if (this.newItems.length) { this.emit('*', { t: 'iadd', l: this.newItems }); this.newItems = []; }
     this.saveT -= dt;
     if (this.saveT <= 0 && this.dirty) { this.saveT = 8; this.dirty = false; this.save(); }
 
@@ -316,15 +420,15 @@ export const WorldSim = {
   worldState() {
     const nodes = [];
     this.ns.forEach((s, i) => { if (!s.alive || s.hp < this.world.nodes[i].maxHp) nodes.push([i, s.hp, s.alive ? 1 : 0]); });
-    return { nodes, structs: [...this.structs.values()] };
+    return { nodes, structs: [...this.structs.values()], items: this.itemList(), raft: { ...this.raft }, won: this.won ? 1 : 0 };
   },
 
   save() {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, seed: this.world.seed, t: Date.now(), structs: [...this.structs.values()].map(({ cd, ...s }) => s) })); } catch (e) { /* depolama yok */ }
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 2, seed: this.world.seed, t: Date.now(), raft: this.raft, structs: [...this.structs.values()].filter((s) => !s.camp).map(({ cd, ...s }) => s) })); } catch (e) { /* depolama yok */ }
   },
 };
 
 export function loadSave() {
-  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && s.v === 1 && Array.isArray(s.structs)) return s; } catch (e) { /* yok */ }
+  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && s.v === 2 && Array.isArray(s.structs)) return s; } catch (e) { /* yok */ }
   return null;
 }

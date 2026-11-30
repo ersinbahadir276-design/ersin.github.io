@@ -3,7 +3,9 @@ import * as THREE from 'three';
 import { World, WATER } from './world.js';
 import { Sky } from './sky.js';
 import { Particles, LightPool } from './fx.js';
-import { EVENT_TEXT, HOUR_SEC } from './simboss.js';
+import { EVENT_TEXT, HOUR_SEC } from './simday.js';
+import { showGear, bowPose, makeArrow } from './gear.js';
+import { ViewModel } from './viewmodel.js';
 import { loadAssets } from './assets.js';
 import { HATS } from './character.js';
 import { Player } from './player.js';
@@ -15,7 +17,11 @@ import { Net } from './net.js';
 import { Structs, PIECES } from './structures.js';
 import { PropViews } from './props.js';
 import { BuildMode } from './build.js';
-import { loadSave } from './simworld.js';
+import { loadSave, RAFT_NEED, SAVE_KEY } from './simworld.js';
+import { ItemViews, RES_NAMES, FOODS, FOOD, RECIPES, COOK } from './items.js';
+import { RaftView } from './raft.js';
+import { MiniMap } from './minimap.js';
+import { EFFECTS } from './player.js';
 import { initAudio, sfx, setAmbience, setMuted, isMuted } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
@@ -51,7 +57,11 @@ const G = {
   net: new Net(), isHost: false, myId: 'h', roomCode: null, pvp: false, infos: new Map(),
   yaw: 0, pitch: 0.28, camMode: 0, camD: 4.5, shake: 0, time: 0, hour: 10.5, last: performance.now(),
   name: 'Oyuncu', color: '#ff6b35', hat: 'parti', sendT: 0, snapT: 0,
-  structs: null, props: null, build: null, inv: { wood: 10, stone: 5 }, chestId: null, storm: 0, meteors: [], bolts: [],
+  structs: null, props: null, build: null, chestId: null, storm: 0, meteors: [], bolts: [],
+  inv: { wood: 4, stone: 0, fiber: 0, ore: 0, feather: 0, arrow: 0, apple: 2, berry: 0, coconut: 0, mushroom: 0, redshroom: 0, meat: 0, chicken: 0, steak: 0, cchicken: 0, axe: 0, bow: 0 },
+  slot: 0, aimPitch: 0, arrows: new Map(), vm: null,
+  items: null, raft: null, raftR: { wood: 0, fiber: 0, stone: 0, ore: 0 }, won: false, map: null, markers: [],
+  stats: { ate: 0, wood: 0, fiber: 0, stone: 0, raftSeen: false, put: 0, cooked: 0, hunted: 0 },
 };
 window.KAOS = G;
 
@@ -144,6 +154,7 @@ function startHost() {
   enterPlay();
   G.sim.surface = (x, z, y) => G.structs.topAt(x, z, y);
   for (const st of G.sim.structs.values()) G.structs.add(st);
+  setRaft(G.sim.raft);
   if (save) showHint(`Kayıtlı ada yüklendi: ${save.structs.length} yapı`, 5000);
   $('roomCode').textContent = '…';
   G.net.startHost((code) => {
@@ -196,6 +207,9 @@ function checkWelcome() {
       if (m.ws) {
         for (const [id, hp, alive] of m.ws.nodes) G.world.setNodeState(id, hp, alive, null, null, true);
         for (const st of m.ws.structs) G.structs.add(st);
+        if (m.ws.items) G.items.add(m.ws.items);
+        if (m.ws.raft) setRaft(m.ws.raft);
+        if (m.ws.won) { G.won = true; G.raft.launch(); }
       }
       showHint(m.players.length > 1 ? `Odaya katıldın! ${m.players.length - 1} arkadaşın burada.` : 'Odaya katıldın!', 6000);
       return;
@@ -208,6 +222,9 @@ function enterPlay() {
   scene.add(ch.root);
   G.ch = ch;
   G.player = new Player(G.world, ch);
+  G.player.canDraw = () => G.inv.arrow > 0;
+  ch.post = () => { const pl = G.player; if (pl && pl.item === 2 && pl.drawing && pl.state !== 'dead') bowPose(ch, pl.ry, G.aimPitch, pl.draw); };
+  G.vm = new ViewModel(G.color);
   G.player.x += (Math.random() - 0.5) * 4; G.player.z += (Math.random() - 0.5) * 4;
   G.player.y = G.world.heightAt(G.player.x, G.player.z);
   G.yaw = Math.atan2(-G.player.x, -G.player.z);
@@ -215,13 +232,17 @@ function enterPlay() {
   G.others = new RemotePlayers(scene, G.assets, $('labels'));
   G.structs = new Structs(scene, G.world);
   G.props = new PropViews(scene);
+  G.items = new ItemViews(scene, G.world);
+  G.raft = new RaftView(scene, G.world);
+  G.map = new MiniMap($('map'), G.world);
+  G.raftLbl = document.createElement('div'); G.raftLbl.className = 'tag3d raft'; $('labels').appendChild(G.raftLbl);
   G.player.support = (x, z, y) => G.structs.topAt(x, z, y);
   G.build = new BuildMode({
     scene, world: G.world, structs: G.structs, inv: G.inv, bar: $('buildBar'),
     getPlayer: () => G.player, getYaw: () => G.yaw,
     onPlace: (b) => { sendHost({ t: 'build', k: b.k, x: r2(b.x), y: r2(b.y), z: r2(b.z), ry: r2(b.ry) }); renderInv(); },
   });
-  renderInv();
+  renderInv(); renderHotbar();
   G.mode = 'play';
   input.enabled = true;
   $('menu').classList.add('hidden'); $('joinScr').classList.add('hidden');
@@ -232,6 +253,11 @@ function enterPlay() {
   input.requestLock();
   updatePause();
   renderPlayers();
+  renderGoals();
+  setTimeout(() => {
+    banner('KAZA YERİ', 'Uçağınız adaya düştü! Sal yapıp kaçmanız lazım.', 'gold');
+    setTimeout(() => showHint(COARSE ? 'Yerdeki elmaların üstünden yürü, sonra YE\'ye bas' : 'Yerdeki elmaların üstünden yürü, sonra X ile ye', 7000), 4300);
+  }, 600);
 }
 
 function addOther(info) {
@@ -281,13 +307,16 @@ function hostOnMsg(pid, m) {
   if (pid !== 'h') lastSeen.set(pid, performance.now());
   if (m.t === 'st') {
     const num = (v, d = 0) => (typeof v === 'number' && isFinite(v) ? v : d);
-    const row = [pid, num(m.x), num(m.y), num(m.z), num(m.ry), String(m.b || 'idle').slice(0, 12), num(m.bts, 1), String(m.o || '').slice(0, 12), num(m.q) | 0, num(m.hp, 100), num(m.fl) | 0];
+    const row = [pid, num(m.x), num(m.y), num(m.z), num(m.ry), String(m.b || 'idle').slice(0, 12), num(m.bts, 1), String(m.o || '').slice(0, 12), num(m.q) | 0, num(m.hp, 100), num(m.fl) | 0, num(m.it) | 0, num(m.dr, -1) | 0, num(m.pt)];
     remoteState.set(pid, row);
-    G.sim.setPlayer(pid, { x: row[1], y: row[2], z: row[3], ry: row[4], hp: row[9], dead: !!(row[10] & 1), crouch: !!(row[10] & 2), swim: !!(row[10] & 4) });
+    G.sim.setPlayer(pid, { x: row[1], y: row[2], z: row[3], ry: row[4], hp: row[9], dead: !!(row[10] & 1), crouch: !!(row[10] & 2), swim: !!(row[10] & 4), fx: (row[10] >> 3) & 15 });
   } else if (m.t === 'atk') {
     const sp = G.sim.players.get(pid);
-    if (sp && Math.hypot(sp.x - m.x, sp.z - m.z) < 3) G.sim.attack(pid, m.k === 'heavy' ? 'heavy' : 'jab', m.x, m.z, m.ry);
-  } else if (m.t === 'build') G.sim.build(pid, m);
+    if (sp && Math.hypot(sp.x - m.x, sp.z - m.z) < 3) G.sim.attack(pid, m.k === 'heavy' ? 'heavy' : 'jab', m.x, m.z, m.ry, m.w | 0);
+  } else if (m.t === 'shoot') G.sim.shoot(pid, m);
+  else if (m.t === 'pick') { if (Array.isArray(m.ids)) for (const id of m.ids.slice(0, 20)) G.sim.pick(pid, id | 0); }
+  else if (m.t === 'raft') G.sim.raftPut(pid, m.items);
+  else if (m.t === 'build') G.sim.build(pid, m);
   else if (m.t === 'door') G.sim.toggleDoor(pid, m.id);
   else if (m.t === 'chest') G.sim.chestOp(pid, m);
   else if (m.t === 'grab') G.sim.grab(pid);
@@ -297,8 +326,8 @@ function hostOnMsg(pid, m) {
 
 function myRow() {
   const p = G.player, ch = G.ch;
-  const fl = (p.state === 'dead' ? 1 : 0) | (p.crouch ? 2 : 0) | (p.swim ? 4 : 0);
-  return [G.myId, r2(p.x), r2(p.y), r2(p.z), r2(p.ry), ch.base, r2(ch.baseTs || 1), ch.oneName || '', ch.seq || 0, Math.round(p.hp), fl];
+  const fl = (p.state === 'dead' ? 1 : 0) | (p.crouch ? 2 : 0) | (p.swim ? 4 : 0) | (p.fxBits << 3);
+  return [G.myId, r2(p.x), r2(p.y), r2(p.z), r2(p.ry), ch.base, r2(ch.baseTs || 1), ch.oneName || '', ch.seq || 0, Math.round(p.hp), fl, p.item, p.drawing ? Math.round(p.draw * 100) : -1, r2(G.aimPitch)];
 }
 
 // ---------------------------------------------------------------- istemci: mesajlar
@@ -330,6 +359,7 @@ function onSimMsg(m) {
       break;
     case 'mhit': {
       const big = m.dmg >= 20;
+      if (m.head) floatText('KAFA!', m.x, m.y + 1.2, m.z, 'big');
       sfx.pow(att(m.x, m.z)); sfx.yelp(att(m.x, m.z));
       if (big) sfx.boing(att(m.x, m.z));
       parts.emit(m.x, m.y + 0.6, m.z, { n: big ? 18 : 8, color: '#ffe066', spread: 0.4, speed: big ? 6 : 3.5, up: 3, size: 0.12, life: 0.45, grav: -6 });
@@ -343,12 +373,41 @@ function onSimMsg(m) {
       floatText(m.big ? 'UÇTUN!' : COMIC[Math.floor(Math.random() * COMIC.length)], m.x, m.y + 2.2, m.z, m.big ? 'big' : 'pow');
       break;
     }
-    case 'mdie': { const v = G.mobs.views.get(m.id); if (m.type === 'wolf') sfx.yelp(1); else { sfx.boom(v ? att(v.x, v.z, 80) : 0.5); G.shake = 0.6; } sfx.thud(0.4); break; }
+    case 'mdie': {
+      const v = G.mobs.views.get(m.id), a = v ? att(v.x, v.z, 40) : 0.5;
+      if (m.type === 'wolf') sfx.yelp(a); else if (m.type === 'zombie') { (sfx.groan || sfx.growl)(a); if (v) parts.emit(v.x, v.y + 1, v.z, { n: 16, color: '#5d7a4a', spread: 0.6, speed: 3, up: 3, size: 0.15, life: 0.8, grav: -8 }); }
+      else (sfx.animal || sfx.yelp)(m.type, a);
+      sfx.thud(0.4 * a);
+      if (m.by === G.myId && m.type !== 'zombie' && m.type !== 'wolf') { G.stats.hunted++; if (v) floatText('ET DÜŞTÜ!', v.x, v.y + 1.5, v.z, 'food'); }
+      break;
+    }
+    case 'arrow': {
+      const mesh = makeArrow(); scene.add(mesh);
+      mesh.position.set(m.x, m.y, m.z);
+      G.arrows.set(m.id, { mesh, x: m.x, y: m.y, z: m.z, vx: m.vx, vy: m.vy, vz: m.vz, t: 0, stuck: false });
+      if (m.by !== G.myId) sfx.swing(att(m.x, m.z, 40) * 0.8);
+      break;
+    }
+    case 'ahit': {
+      const a = G.arrows.get(m.id);
+      if (a) { a.stuck = true; a.st = a.t; a.x = m.x; a.y = m.y; a.z = m.z; a.mesh.position.set(m.x, m.y, m.z); if (m.mob) { a.st = a.t - 4.6; } }
+      sfx.chop(att(m.x, m.z, 30) * 0.5);
+      if (!m.mob) parts.emit(m.x, m.y + 0.05, m.z, { n: 4, color: '#c9b48a', spread: 0.2, speed: 1.5, up: 1.5, size: 0.06, life: 0.4, grav: -6 });
+      break;
+    }
+    case 'groan': { const v = G.mobs.views.get(m.id); if (v) (sfx.groan || sfx.growl)(att(v.x, v.z, 35)); break; }
+    case 'zbite': sfx.bite(1); (sfx.groan || sfx.growl)(0.7); break;
+    case 'zbash': { const v = G.mobs.views.get(m.id); if (v) sfx.chop(att(v.x, v.z, 30)); break; }
+    case 'rise': { const v = att(m.x, m.z, 50); parts.emit(m.x, G.world.heightAt(m.x, m.z) + 0.2, m.z, { n: 18, color: '#5b4a36', spread: 0.6, speed: 2.5, up: 3, size: 0.18, life: 0.9, grav: -8 }); if (v > 0.05) (sfx.groan || sfx.growl)(v); break; }
     case 'heal': p.heal(m.amt); floatText('+' + m.amt, p.x, p.y + 2.1, p.z, 'heal'); sfx.pickup(); break;
     case 'give': {
       let row = 0;
-      for (const [k, n] of Object.entries(m.items || {})) { if (!(k in G.inv) || !(n > 0)) continue; G.inv[k] += n; floatText(`+${n} ${k === 'wood' ? 'odun' : 'taş'}`, p.x, p.y + 2.2 + row * 0.4, p.z, 'give'); row++; }
-      if (row) { sfx.pickup(); renderInv(); }
+      for (const [k, n] of Object.entries(m.items || {})) {
+        if (!(k in G.inv) || !(n > 0)) continue;
+        G.inv[k] += n; if (k in G.stats) G.stats[k] += n;
+        floatText(`+${n} ${RES_NAMES[k]}`, p.x, p.y + 2.2 + row * 0.4, p.z, FOODS.includes(k) ? 'food' : 'give'); row++;
+      }
+      if (row) { sfx.pickup(); renderInv(); renderGoals(); }
       break;
     }
     case 'node': {
@@ -356,7 +415,8 @@ function onSimMsg(m) {
       if (!n) break;
       const v = att(n.x, n.z, 40);
       if (m.by && n.alive) { G.world.shakeNode(n, m.x, m.z); nodeFx(n, v); }
-      if (n.alive && !m.alive && (n.kind === 'pine' || n.kind === 'oak')) sfx.creak(v);
+      if (n.alive && !m.alive && (n.kind === 'pine' || n.kind === 'oak' || n.kind === 'palm')) sfx.creak(v);
+      if (n.alive && !m.alive && n.kind === 'apple') { sfx.bush(v); floatText('ELMALAR!', n.x, n.y + 4, n.z, 'food'); }
       G.world.setNodeState(m.id, m.hp, m.alive, m.x, m.z);
       break;
     }
@@ -377,19 +437,33 @@ function onSimMsg(m) {
     }
     case 'event': {
       const [big, small] = EVENT_TEXT[m.k] || [m.k, ''];
-      banner(big, small, m.k === 'chest' ? 'gold' : 'warn');
-      sfx.night();
+      banner(big, small, m.k === 'storm' ? 'warn' : 'gold');
+      if (m.k === 'storm') sfx.night(); else sfx.task();
       if (m.k === 'meteor') G.meteors.push({ x: m.x, z: m.z, t: 0 });
-      if (m.k === 'chest' || m.k === 'giant' || m.k === 'hunt') setTimeout(() => showHint(`${small} Yön: ${dirName(m.x, m.z)} (${Math.round(Math.hypot(m.x - p.x, m.z - p.z))} m)`, 7000), 3500);
+      if (m.k === 'chest' || m.k === 'supply' || m.k === 'meteor') {
+        G.markers.push({ x: m.x, z: m.z, t: 90, color: m.k === 'meteor' ? '#9aa3ad' : '#ffd23f' });
+        setTimeout(() => showHint(`Haritada parlayan noktaya bak: ${dirName(m.x, m.z)} (${Math.round(Math.hypot(m.x - G.player.x, m.z - G.player.z))} m)`, 7000), 4300);
+      }
       break;
     }
+    case 'iadd': G.items.add(m.l || []); break;
+    case 'idel': {
+      const it = G.items.remove(m.id);
+      if (it) glow.emit(it.x, it.y + 0.3, it.z, { n: 8, color: FOODS.includes(it.k) ? '#ffe066' : '#ffffff', spread: 0.2, speed: 2.5, up: 3, size: 0.08, life: 0.5, grav: -4 });
+      break;
+    }
+    case 'raft': {
+      setRaft(m.r);
+      const v = att(G.raft.base.x, G.raft.base.z, 60);
+      sfx.build(Math.max(0.3, v)); parts.emit(G.raft.base.x, G.raft.base.y + 0.6, G.raft.base.z, { n: 16, color: '#b08a5a', spread: 1.6, speed: 3, up: 3, size: 0.15, life: 0.7, grav: -6 });
+      if (m.by !== G.myId) { const who = G.infos.get(m.by); showHint(`${who ? who.name : 'Bir arkadaşın'} sala ${m.n} malzeme koydu!`, 4000); }
+      else floatText('SALA EKLENDİ!', G.raft.base.x, G.raft.base.y + 2.5, G.raft.base.z, 'big');
+      break;
+    }
+    case 'win': showWin(m); break;
     case 'bolt': G.bolts.push({ x: m.x, y: m.y, z: m.z, t: 0 }); flashSky(); break;
-    case 'smash': { const v = att(m.x, m.z, 45); sfx.thud(v); sfx.boom(v * 0.5); G.shake = Math.max(G.shake, 0.6 * v); for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; parts.emit(m.x + Math.cos(a) * 2, m.y + 0.2, m.z + Math.sin(a) * 2, { n: 2, color: '#c9b48a', spread: 0.3, speed: 4, up: 3, size: 0.25, life: 0.8, grav: -6 }); } floatText('GÜÜM!', m.x, m.y + 2, m.z, 'big'); break; }
-    case 'roar': { const v = G.mobs.views.get(m.id); const a = v ? att(v.x, v.z, 90) : 0.5; sfx.growl(a); sfx.growl(a); if (m.dragon) sfx.howl(a * 0.6); break; }
-    case 'burn': p.burn(m.amt); flashColor('rgba(255,120,0,0.55)'); break;
-    case 'daybreak': banner(`GÜN ${m.day}`, 'Güneş doğdu, yaşıyorsunuz!', 'gold'); sfx.day(); break;
-    case 'nightfall': banner('GECE ÇÖKTÜ', 'Kurtlar daha uzaktan fark ediyor…', 'warn'); sfx.night(); break;
-    case 'bossdown': banner(m.type === 'giant' ? 'DEV DEVRİLDİ!' : 'EJDERHA DÜŞTÜ!', 'Herkese bol odun ve taş!', 'gold'); sfx.day(); break;
+    case 'daybreak': banner(`${m.day}. GÜN`, 'Güneş doğdu, zombiler yanıyor! Hayatta kaldınız.', 'gold'); sfx.day(); break;
+    case 'nightfall': banner('GECE ÇÖKTÜ', 'Zombiler topraktan çıkıyor! Ateşin yanında kalın, okla vurun.', 'warn'); sfx.night(); break;
     case 'grab': if (m.by === G.myId) { p.carrying = true; sfx.grunt(1); } else sfx.grunt(att(p.x, p.z) * 0.5); updateInteract(); break;
     case 'throw': if (m.by === G.myId) p.carrying = false; if (m.big) sfx.boing(0.6); updateInteract(); break;
     case 'carried': p.carriedBy = m.by; p.escapeN = 0; showHint('Biri seni kaldırdı! Kurtulmak için 3 kez ZIPLA', 4000); break;
@@ -433,28 +507,15 @@ function updateFx(dt) {
   for (let i = G.bolts.length - 1; i >= 0; i--) { const b = G.bolts[i]; b.t += dt; boltMesh.visible = true; boltMesh.position.set(b.x, b.y + 30, b.z); boltMesh.material.opacity = Math.max(0, 1 - b.t * 4); if (b.t > 0.3) G.bolts.splice(i, 1); }
   // yağmur
   if (G.storm) { for (let i = 0; i < 10; i++) rain.emit(p.x + (Math.random() - 0.5) * 40, p.y + 14, p.z + (Math.random() - 0.5) * 40, { n: 1, color: '#7fa8d8', spread: 0, speed: 0.5, up: -26, grav: -20, life: 0.7, size: 0.05 }); }
-  // ejderha ateşi
-  for (const v of G.mobs.views.values()) {
-    if (v.type !== 'dragon' || !v.breathing) continue;
-    const fx = Math.sin(v.ry), fz = Math.cos(v.ry);
-    for (let i = 0; i < 4; i++) {
-      const sp = 9 + Math.random() * 5;
-      glow.emit(v.mouth.x, v.mouth.y, v.mouth.z, { n: 1, color: Math.random() < 0.5 ? '#ff7a1a' : '#ffd23a', spread: 0.3, speed: 0.6, up: -3.5, grav: 0, life: 0.9, size: 0.35 });
-      const last = glow.n - 1; if (last >= 0) { const k = last * 13; glow.d[k + 3] = fx * sp + (Math.random() - 0.5) * 2; glow.d[k + 5] = fz * sp + (Math.random() - 0.5) * 2; }
-    }
-    if (Math.random() < dt * 3) sfx.burn(att(v.x, v.z, 40));
-  }
+  // enkazdan tüten duman, yanan zombiler
+  const sm = G.world.smokeAt;
+  if (sm && Math.random() < dt * 6 && Math.hypot(sm.x - p.x, sm.z - p.z) < 150) parts.emit(sm.x, G.world.heightAt(sm.x, sm.z) + 1.5, sm.z, { n: 1, color: '#555555', spread: 0.4, speed: 0.4, up: 1.6, size: 0.7, life: 3.2, grav: 0.3, grow: true });
+  for (const v of G.mobs.views.values()) if (v.type === 'zombie' && v.burning && Math.random() < dt * 14) glow.emit(v.x + (Math.random() - 0.5) * 0.5, v.y + 0.4 + Math.random() * 1.4, v.z + (Math.random() - 0.5) * 0.5, { n: 1, color: Math.random() < 0.5 ? '#ff7a1a' : '#ffd23a', spread: 0.1, speed: 0.4, up: 1.8, size: 0.2, life: 0.6, grav: 1 });
   rain.update(dt); glow.update(dt);
-  // ışıklar: kamp ateşleri ve ejderha nefesi
+  // ışıklar: kamp ateşleri
   const src = [];
   for (const r of G.structs.map.values()) if (r.k === 'fire') src.push({ x: r.x, y: r.y + 1.2, z: r.z, i: 30 + Math.random() * 4, d: 22 });
-  for (const v of G.mobs.views.values()) if (v.type === 'dragon' && v.breathing) src.push({ x: v.mouth.x, y: v.mouth.y, z: v.mouth.z, i: 35, d: 20 });
   lights.update(src, p.x, p.z);
-  // boss çubuğu
-  let boss = null, bd = 60;
-  for (const v of G.mobs.views.values()) { if (v.type === 'wolf' || v.dead) continue; const d = Math.hypot(v.x - p.x, v.z - p.z); if (d < bd) { bd = d; boss = v; } }
-  $('bossBar').classList.toggle('hidden', !boss);
-  if (boss) { $('bossName').textContent = boss.type === 'giant' ? 'DEV' : 'EJDERHA'; $('bossHp').style.width = boss.hp + '%'; }
 }
 
 // ---------------------------------------------------------------- ağ + simülasyon döngüsü
@@ -463,7 +524,7 @@ function netTick(dt) {
   if (G.isHost) {
     if (net.hostQ.length) { const batch = net.hostQ.splice(0, net.hostQ.length); for (const [pid, m] of batch) { try { hostOnMsg(pid, m); } catch (e) { console.error(e); } } }
     const p = G.player, S = G.sim;
-    S.setPlayer('h', { x: p.x, y: p.y, z: p.z, ry: p.ry, hp: p.hp, dead: p.state === 'dead', crouch: p.crouch, swim: p.swim });
+    S.setPlayer('h', { x: p.x, y: p.y, z: p.z, ry: p.ry, hp: p.hp, dead: p.state === 'dead', crouch: p.crouch, swim: p.swim, fx: p.fxBits });
     S.update(dt);
     for (const e of S.events) { if (e.to === '*') net.broadcast(e.m); else net.sendTo(e.to, e.m); }
     S.events.length = 0;
@@ -487,7 +548,7 @@ function netTick(dt) {
     if (G.sendT <= 0) {
       G.sendT = 1 / 15;
       const row = myRow();
-      net.toHost({ t: 'st', x: row[1], y: row[2], z: row[3], ry: row[4], b: row[5], bts: row[6], o: row[7], q: row[8], hp: row[9], fl: row[10] });
+      net.toHost({ t: 'st', x: row[1], y: row[2], z: row[3], ry: row[4], b: row[5], bts: row[6], o: row[7], q: row[8], hp: row[9], fl: row[10], it: row[11], dr: row[12], pt: row[13] });
     }
     if (performance.now() - net.lastHostMsg > 12000) { onLost(); return; }
   }
@@ -509,21 +570,63 @@ function sendHost(m) {
   if (G.isHost) hostOnMsg('h', m); else G.net.toHost(m);
 }
 function sendAttack(kind) {
-  const p = G.player;
-  if (G.isHost) return G.sim.attack('h', kind, p.x, p.z, p.ry);
-  G.net.toHost({ t: 'atk', k: kind, x: r2(p.x), z: r2(p.z), ry: r2(p.ry) });
+  const p = G.player, w = p.item === 1 ? 1 : 0;
+  if (G.isHost) return G.sim.attack('h', kind, p.x, p.z, p.ry, w);
+  G.net.toHost({ t: 'atk', k: kind, x: r2(p.x), z: r2(p.z), ry: r2(p.ry), w });
   return 1;
+}
+// Ok at: nişangâhın (ekran ortası) gösterdiği noktaya doğru
+const _cd = new THREE.Vector3();
+function shootArrow(pw) {
+  const p = G.player;
+  if (!(G.inv.arrow > 0)) return;
+  G.inv.arrow--; renderHotbar();
+  camera.getWorldDirection(_cd);
+  // hedef: bakış ışınının ilk değdiği yaratık ya da arazi (yoksa 45 m ileri)
+  let D = 45;
+  const C = camera.position;
+  for (const v of G.mobs.views.values()) {
+    if (v.dead) continue;
+    const hh = v.type === 'cow' ? 0.9 : v.type === 'zombie' ? 1.1 : v.type === 'chicken' ? 0.3 : 0.6;
+    const vx = v.x - C.x, vy = v.y + hh - C.y, vz = v.z - C.z, along = vx * _cd.x + vy * _cd.y + vz * _cd.z;
+    if (along < 1 || along > D) continue;
+    const off = Math.hypot(vx - _cd.x * along, vy - _cd.y * along, vz - _cd.z * along);
+    if (off < (v.type === 'cow' ? 1.1 : 0.8)) D = along;
+  }
+  for (let d = 2; d < D; d += 1) { const x = C.x + _cd.x * d, y = C.y + _cd.y * d, z = C.z + _cd.z * d; if (y < G.world.heightAt(x, z)) { D = d; break; } }
+  const tx = camera.position.x + _cd.x * D, ty = camera.position.y + _cd.y * D, tz = camera.position.z + _cd.z * D;
+  const fp = G.camMode === 2, rx = -Math.cos(G.yaw), rz = Math.sin(G.yaw);
+  const ox = fp ? camera.position.x + _cd.x * 0.5 : p.x + rx * 0.15 + Math.sin(p.ry) * 0.5, oy = fp ? camera.position.y - 0.08 : p.y + 1.45, oz = fp ? camera.position.z + _cd.z * 0.5 : p.z + rz * 0.15 + Math.cos(p.ry) * 0.5;
+  let dx = tx - ox, dy = ty - oy, dz = tz - oz; const l = Math.hypot(dx, dy, dz) || 1; dx /= l; dy /= l; dz /= l;
+  // uzak hedefe ok düşmesin diye biraz yukarı nişan (yerçekimi telafisi)
+  const sp = 14 + 34 * pw; dy += Math.min(0.25, (11 * D) / (2 * sp * sp));
+  sendHost({ t: 'shoot', x: r2(ox), y: r2(oy), z: r2(oz), dx: r2(dx), dy: r2(dy), dz: r2(dz), pw: r2(pw) });
+  sfx.twang ? sfx.twang() : sfx.swing(1.4);
+  G.shake = Math.max(G.shake, 0.05);
+}
+// Uçan okların görüntüsü (sunucudaki fizikle aynı)
+function updateArrows(dt) {
+  for (const [id, a] of G.arrows) {
+    a.t += dt;
+    if (!a.stuck) {
+      for (let s = 0; s < 3; s++) { const h = dt / 3; a.vy -= 11 * h; a.x += a.vx * h; a.y += a.vy * h; a.z += a.vz * h; }
+      a.mesh.position.set(a.x, a.y, a.z);
+      _cd.set(a.x + a.vx, a.y + a.vy, a.z + a.vz); a.mesh.lookAt(_cd);
+      if (a.y < G.world.heightAt(a.x, a.z) - 0.2 || a.t > 6) a.stuck = true;
+    }
+    if ((a.stuck && a.t > (a.st || 0) + 5) || a.t > 12) { scene.remove(a.mesh); G.arrows.delete(id); }
+  }
 }
 
 // ---------------------------------------------------------------- kaynak, envanter, etkileşim
 function nodeFx(n, v) {
   if (v < 0.02) return;
-  if (n.kind === 'pine' || n.kind === 'oak') {
+  if (n.kind === 'pine' || n.kind === 'oak' || n.kind === 'palm' || n.kind === 'apple') {
     parts.emit(n.x, n.y + 1.1, n.z, { n: 7, color: '#a0703c', spread: 0.6, speed: 3, up: 3, size: 0.12, life: 0.7 });
-    parts.emit(n.x, n.y + 3.2 * n.s, n.z, { n: 5, color: '#' + n.col.getHexString(), spread: 2.2, speed: 1, up: 0.5, size: 0.16, life: 1.5, grav: -3 });
-    sfx.chop(v);
-  } else if (n.kind === 'rock') {
-    parts.emit(n.x, n.y + 0.8 * n.s, n.z, { n: 8, color: '#a5a5a5', spread: 0.8, speed: 4, up: 3.5, size: 0.13, life: 0.6 });
+    parts.emit(n.x, n.y + (n.kind === 'palm' ? 5 : 3.2) * n.s, n.z, { n: 5, color: '#' + n.col.getHexString(), spread: 2.2, speed: 1, up: 0.5, size: 0.16, life: 1.5, grav: -3 });
+    if (n.kind === 'apple') sfx.bush(v); else sfx.chop(v);
+  } else if (n.kind === 'rock' || n.kind === 'ore') {
+    parts.emit(n.x, n.y + 0.8 * n.s, n.z, { n: 8, color: n.kind === 'ore' ? '#f0b429' : '#a5a5a5', spread: 0.8, speed: 4, up: 3.5, size: 0.13, life: 0.6 });
     sfx.stone(v);
   } else {
     parts.emit(n.x, n.y + 0.7, n.z, { n: 8, color: '#4a8c3c', spread: 1, speed: 2, up: 2.5, size: 0.12, life: 0.8 });
@@ -531,18 +634,131 @@ function nodeFx(n, v) {
   }
 }
 function renderInv() {
-  $('inv').innerHTML = `<span class="res wood">${G.inv.wood}</span><span class="res stone">${G.inv.stone}</span>`;
+  const I = G.inv;
+  $('inv').innerHTML = ['wood', 'stone', 'fiber', 'ore', 'feather'].map((k) => `<span class="res ${k}${I[k] > 0 || k !== 'feather' ? '' : ' zero'}" title="${RES_NAMES[k]}">${I[k]}</span>`).join('');
+  const fl = FOODS.filter((k) => I[k] > 0);
+  $('food').innerHTML = fl.length ? fl.map((k) => `<button class="fd ${k}" data-k="${k}" title="${RES_NAMES[k]}">${I[k]}</button>`).join('') : '<span class="fdnone">yiyecek yok</span>';
   if (G.build) G.build.renderBar();
+  renderHotbar();
 }
+// Alet çubuğu: El / Balta / Yay (+ ok üret). Yoksa tıklayınca üretir.
+const SLOTS = [{ k: null, name: 'El' }, { k: 'axe', name: 'Balta' }, { k: 'bow', name: 'Yay' }];
+const costTxt = (c) => Object.entries(c).map(([k, n]) => `${n} ${RES_NAMES[k]}`).join(', ');
+const canPay = (c) => Object.entries(c).every(([k, n]) => G.inv[k] >= n);
+function renderHotbar() {
+  if (!G.player) return;
+  const I = G.inv;
+  const html = SLOTS.map((s, i) => {
+    const own = !s.k || I[s.k] > 0, sel = G.slot === i;
+    const sub = !own ? `<em>ÜRET</em><small>${costTxt(RECIPES[s.k].cost)}</small>` : s.k === 'bow' ? `<small>${I.arrow} ok</small>` : '';
+    return `<button class="hb ${s.k || 'fist'}${sel ? ' on' : ''}${own ? '' : ' lock'}${!own && canPay(RECIPES[s.k].cost) ? ' can' : ''}" data-i="${i}"><kbd>${i + 1}</kbd><b>${s.name}</b>${sub}</button>`;
+  }).join('') + `<button class="hb arrowc${canPay(RECIPES.arrow.cost) ? ' can' : ''}" data-craft="arrow"><b>+6 OK</b><small>${costTxt(RECIPES.arrow.cost)}</small></button>`;
+  if ($('hotbar')._h !== html) { $('hotbar')._h = html; $('hotbar').innerHTML = html; }
+}
+function craft(k) {
+  const R = RECIPES[k];
+  if (!canPay(R.cost)) {
+    const miss = Object.entries(R.cost).filter(([kk, n]) => G.inv[kk] < n).map(([kk, n]) => `${n - G.inv[kk]} ${RES_NAMES[kk]}`).join(', ');
+    showHint(`${R.name} için eksik: ${miss}${k === 'arrow' && G.inv.feather < 1 ? ' (tavuk avla, tüy düşer)' : ''}`, 3500); sfx.deny(); return false;
+  }
+  for (const [kk, n] of Object.entries(R.cost)) G.inv[kk] -= n;
+  for (const [kk, n] of Object.entries(R.give)) G.inv[kk] += n;
+  sfx.craft(); floatText(`${R.name} üretildi!`, G.player.x, G.player.y + 2.3, G.player.z, 'give');
+  renderInv(); renderGoals();
+  return true;
+}
+function selectSlot(i) {
+  i = ((i % SLOTS.length) + SLOTS.length) % SLOTS.length;
+  const s = SLOTS[i];
+  if (s.k && !(G.inv[s.k] > 0)) { if (!craft(s.k)) return; }
+  G.slot = i; G.player.item = i; sfx.ui();
+  if (i === 2) showHint(COARSE ? 'VUR\'u basılı tut: yayı ger · bırak: at' : 'Sol tık basılı tut: yayı ger · bırak: at', 3000);
+  renderHotbar();
+}
+$('hotbar').addEventListener('pointerdown', (e) => {
+  const b = e.target.closest('.hb'); if (!b) return;
+  e.stopPropagation(); e.preventDefault();
+  if (b.dataset.craft) craft(b.dataset.craft); else selectSlot(+b.dataset.i);
+});
+// Kamp ateşinde çiğ etleri pişir
+function cookAll() {
+  let n = 0;
+  for (const [raw, done] of Object.entries(COOK)) { n += G.inv[raw]; G.inv[done] += G.inv[raw]; G.inv[raw] = 0; }
+  if (!n) return;
+  G.stats.cooked += n;
+  const f = G.structs.near(G.player.x, G.player.z, 3.5, 'fire');
+  if (f) { parts.emit(f.x, f.y + 1, f.z, { n: 14, color: '#777', spread: 0.4, speed: 1, up: 2.5, size: 0.4, life: 1.4, grav: 0.5, grow: true }); glow.emit(f.x, f.y + 0.8, f.z, { n: 12, color: '#ffb02a', spread: 0.3, speed: 2, up: 3, size: 0.1, life: 0.6, grav: -2 }); }
+  (sfx.sizzle || sfx.burn)(1);
+  floatText(`${n} et pişti!`, G.player.x, G.player.y + 2.3, G.player.z, 'food');
+  renderInv(); renderGoals();
+}
+function setRaft(r) { G.raftR = { ...r }; if (G.raft) G.raft.set(r); renderGoals(); }
+// En uygun yiyeceği (ya da seçileni) ye
+function eatFood(k) {
+  const p = G.player;
+  if (!p || p.state === 'dead') return;
+  if (!k) k = ['steak', 'cchicken', 'apple', 'coconut', 'berry', 'mushroom', 'redshroom', 'meat', 'chicken'].find((f) => G.inv[f] > 0);
+  if (!k || !(G.inv[k] > 0)) { showHint('Yiyeceğin yok! Elma topla ya da hayvan avlayıp etini ateşte pişir.', 3500); sfx.deny(); return; }
+  G.inv[k]--;
+  const fx = p.eat(k);
+  G.stats.ate++;
+  floatText(`+${FOOD[k].food} tokluk`, p.x, p.y + 2.2, p.z, 'food');
+  if (FOOD[k].hp < 0) { p.hp = Math.max(5, p.hp + FOOD[k].hp); p.lastHurt = p.time; showHint('Çiğ et! Midem bulandı… Kamp ateşinde pişir.', 3500); sfx.hurt(0.6); }
+  if (fx) {
+    const E = EFFECTS[fx];
+    banner(E.name, E.sub, 'gold'); sfx.boing(1); sfx.boing(0.6);
+    glow.emit(p.x, p.y + 1.2, p.z, { n: 26, color: '#ff5fa2', spread: 0.6, speed: 4, up: 3, size: 0.12, life: 0.8, grav: -2 });
+  }
+  renderInv(); renderGoals();
+}
+$('food').addEventListener('pointerdown', (e) => { const b = e.target.closest('.fd'); if (b) { e.stopPropagation(); e.preventDefault(); eatFood(b.dataset.k); } });
+$('map').addEventListener('pointerdown', (e) => { e.stopPropagation(); G.map && G.map.toggle(); });
+function raftItems() {
+  const out = {}; let n = 0;
+  for (const k in RAFT_NEED) { const c = Math.min(G.inv[k], RAFT_NEED[k] - (G.raftR[k] || 0)); if (c > 0) { out[k] = c; n += c; } }
+  return n ? out : null;
+}
+// Görev listesi: adım adım ne yapacağını söyler, salın ilerlemesini hep gösterir
+function renderGoals() {
+  if (!G.player) return;
+  const S = G.stats, R = G.raftR, I = G.inv;
+  let step;
+  if (G.won) step = 'Kurtuldunuz! İstersen adada takılmaya devam et.';
+  else if (!S.ate) step = COARSE ? 'Yerdeki elmaları topla, YE\'ye bas' : 'Yerdeki elmaları topla, X ile ye';
+  else if (!I.axe) step = 'Odun, taş ve lif (çalı) topla, BALTA üret (alttaki çubuk)';
+  else if (!S.cooked) step = 'Bir tavuk, koyun ya da inek avla; eti kamp ateşinde PİŞİR';
+  else if (!I.bow) step = 'YAY üret (5 odun, 4 lif); tavuk tüyüyle ok yap';
+  else if (!S.raftSeen) step = 'Sal yerine git (haritada turuncu nokta)';
+  else if (R.ore < RAFT_NEED.ore && I.ore + R.ore < RAFT_NEED.ore) step = 'Cevher: koyu, sarı benekli kayaları kır (haritada sarı)';
+  else if (R.stone < RAFT_NEED.stone && I.stone + R.stone < RAFT_NEED.stone) step = 'Taş: gri kayalara vur';
+  else step = 'Malzemeleri sala götür ve TUT/E ile koy';
+  const parts = Object.keys(RAFT_NEED).map((k) => { const ok = R[k] >= RAFT_NEED[k]; return `<span class="${ok ? 'ok' : ''}">${RES_NAMES[k]} ${Math.min(R[k], RAFT_NEED[k])}/${RAFT_NEED[k]}</span>`; }).join('');
+  const html = `<div class="gs">${esc(step)}</div><div class="gr"><b>SAL</b>${parts}</div>`;
+  if ($('goal')._h !== html) { $('goal')._h = html; $('goal').innerHTML = html; }
+}
+function showWin(m) {
+  G.won = true; G.raft.launch(); renderGoals();
+  const mins = Math.max(1, Math.round((m.secs || 0) / 60));
+  $('winTxt').innerHTML = `Sal tamamlandı ve denize açıldı!<br><b>${m.day || 1}. gün</b>, yaklaşık <b>${mins} dakika</b> sürdü.`;
+  setTimeout(() => { $('win').classList.remove('hidden'); if (document.exitPointerLock) document.exitPointerLock(); }, 2500);
+  sfx.day(); sfx.task();
+  for (let i = 0; i < 6; i++) setTimeout(() => { const b = G.raft.base; glow.emit(b.x + (Math.random() - 0.5) * 8, b.y + 4 + Math.random() * 4, b.z + (Math.random() - 0.5) * 8, { n: 30, color: ['#ff6b35', '#ffd23f', '#4ecb71', '#33b5e5'][i % 4], spread: 0.5, speed: 7, up: 4, size: 0.12, life: 1.2, grav: -5 }); sfx.pow(0.6); }, i * 350);
+}
+$('btnStay').onclick = () => { $('win').classList.add('hidden'); input.requestLock(); };
+$('btnNew').onclick = () => { if (G.isHost) { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* yok */ } } location.href = location.pathname; };
 let interactWhat = null;
 function updateInteract() {
   const p = G.player;
   let what = null, label = 'TUT';
+  const R = G.world.zones.raft;
   if (p.carrying) { what = { kind: 'drop' }; label = 'BIRAK'; }
+  else if (!G.won && Math.hypot(p.x - R.x, p.z - R.z) < 7 && raftItems()) { what = { kind: 'raft' }; label = 'SALA KOY'; }
   else {
     const door = G.structs.near(p.x, p.z, 2.7, 'door');
     const chest = G.structs.near(p.x, p.z, 2.7, 'chest');
-    if (door) { what = { kind: 'door', id: door.id }; label = door.open ? 'KAPAT' : 'AÇ'; }
+    const fire = (G.inv.meat || G.inv.chicken) && G.structs.near(p.x, p.z, 3.2, 'fire');
+    if (fire) { what = { kind: 'cook' }; label = 'PİŞİR'; }
+    else if (door) { what = { kind: 'door', id: door.id }; label = door.open ? 'KAPAT' : 'AÇ'; }
     else if (chest) { what = { kind: 'chest', id: chest.id }; label = 'SANDIK'; }
     else what = { kind: 'grab' };
   }
@@ -553,7 +769,13 @@ function updateInteract() {
 function doInteract() {
   const w = interactWhat;
   if (!w || G.player.state === 'dead') return;
-  if (w.kind === 'door') sendHost({ t: 'door', id: w.id });
+  if (w.kind === 'raft') {
+    const items = raftItems();
+    if (!items) return;
+    for (const k in items) G.inv[k] -= items[k];
+    renderInv(); sendHost({ t: 'raft', items });
+  } else if (w.kind === 'cook') cookAll();
+  else if (w.kind === 'door') sendHost({ t: 'door', id: w.id });
   else if (w.kind === 'chest') openChest(w.id);
   else sendHost({ t: 'grab' });
 }
@@ -562,19 +784,25 @@ function closeChest() { G.chestId = null; $('chest').classList.add('hidden'); in
 function renderChest() {
   const r = G.structs.map.get(G.chestId);
   if (!r) return;
-  const inv = r.inv || { wood: 0, stone: 0 };
-  $('chestTxt').innerHTML = `Sandıkta: <b>${inv.wood}</b> odun, <b>${inv.stone}</b> taş<br>Sende: <b>${G.inv.wood}</b> odun, <b>${G.inv.stone}</b> taş`;
+  const list = (o) => Object.entries(o || {}).filter(([, n]) => n > 0).map(([k, n]) => `<b>${n}</b> ${RES_NAMES[k] || k}`).join(', ') || 'boş';
+  $('chestTxt').innerHTML = `Sandıkta: ${list(r.inv)}<br>Sende: ${list(G.inv)}`;
 }
-$('chestPut').onclick = () => { if (!G.chestId) return; const items = { ...G.inv }; G.inv.wood = 0; G.inv.stone = 0; renderInv(); sendHost({ t: 'chest', id: G.chestId, op: 'put', items }); renderChest(); };
+$('chestPut').onclick = () => { if (!G.chestId) return; const items = {}; for (const k in G.inv) if (k !== 'axe' && k !== 'bow') { items[k] = G.inv[k]; G.inv[k] = 0; } renderInv(); sendHost({ t: 'chest', id: G.chestId, op: 'put', items }); renderChest(); };
 $('chestTake').onclick = () => { if (G.chestId) sendHost({ t: 'chest', id: G.chestId, op: 'take' }); };
 $('chestClose').onclick = closeChest;
 $('buildBar').addEventListener('pointerdown', (e) => { const b = e.target.closest('.bp'); if (b) { e.stopPropagation(); G.build.select(+b.dataset.i); } });
 addEventListener('keydown', (e) => {
+  if (G.mode === 'play' && G.build && !G.build.on && /^Digit[1-3]$/.test(e.code)) { selectSlot(+e.code[5] - 1); return; }
+  if (G.mode === 'play' && G.build && !G.build.on && e.code === 'KeyT') { craft('arrow'); return; }
   if (G.mode !== 'play' || !G.build || !G.build.on) return;
   if (/^Digit\d$/.test(e.code)) { const n = +e.code[5]; G.build.select(n === 0 ? 9 : n - 1); }
   if (e.code === 'Minus') G.build.select(10);
 });
-addEventListener('wheel', (e) => { if (G.mode === 'play' && G.build && G.build.on) G.build.select(G.build.sel + (e.deltaY > 0 ? 1 : -1)); }, { passive: true });
+addEventListener('wheel', (e) => {
+  if (G.mode !== 'play' || !G.build) return;
+  if (G.build.on) G.build.select(G.build.sel + (e.deltaY > 0 ? 1 : -1));
+  else { let i = G.slot; for (let t = 0; t < 3; t++) { i = (i + (e.deltaY > 0 ? 1 : -1) + 3) % 3; if (!SLOTS[i].k || G.inv[SLOTS[i].k] > 0) break; } if (i !== G.slot) selectSlot(i); }
+}, { passive: true });
 
 // ---------------------------------------------------------------- oyuncu olayları -> ses & efekt
 function handleEvents() {
@@ -585,22 +813,32 @@ function handleEvents() {
       case 'jump': sfx.swing(0.6); dust(p, 6); break;
       case 'land': sfx.thud(0.35); dust(p, 12); G.shake = Math.max(G.shake, 0.08); break;
       case 'roll': sfx.swing(1); dust(p, 10); break;
-      case 'attack': sfx.swing(1); break;
-      case 'heavy': sfx.swing(1.2); break;
+      case 'attack': sfx.swing(1); G.vm.punch(false); break;
+      case 'heavy': sfx.swing(1.2); G.vm.punch(true); break;
       case 'impactJab': sendAttack('jab'); break;
+      case 'shoot': shootArrow(p.shotPw); break;
+      case 'drawStart': sfx.creak(0.25); break;
+      case 'noArrow': showHint(G.inv.bow ? 'Okun yok! Ok üret (odun + taş + tüy) ya da yerdeki okları topla.' : 'Yayın yok.', 3000); sfx.deny(); break;
       case 'throw': sendHost({ t: 'throw' }); sfx.swing(1.3); break;
       case 'struggle': sfx.grunt(1); if (p.escapeN >= 3) { p.escapeN = 0; sendHost({ t: 'escape' }); } break;
       case 'impactHeavy': sendAttack('heavy'); sfx.thud(0.5); dust(p, 14); G.shake = Math.max(G.shake, 0.15); break;
       case 'splash': sfx.splash(); parts.emit(p.x, WATER, p.z, { n: 16, color: '#d8efff', spread: 0.8, speed: 3, up: 4, size: 0.12, life: 0.7 }); break;
       case 'hurt': sfx.hurt(); G.shake = 0.25; flash(); break;
       case 'die': sfx.die(); setTimeout(() => { if (G.player.state === 'dead') $('dead').classList.remove('hidden'); }, 1200); break;
+      case 'eat': sfx.eat(); break;
+      case 'fxEnd': showHint('Mantarın etkisi geçti.', 2500); sfx.boing(0.5); break;
     }
   }
   p.events.length = 0;
 }
 function dust(p, n) { if (!p.swim) parts.emit(p.x, p.y + 0.1, p.z, { n, color: '#c9b48a', spread: 0.6, speed: 2.2, up: 1.5, size: 0.14, life: 0.6, grav: -4 }); }
 function flash() { const h = $('hurt'); h.style.transition = 'none'; h.style.opacity = '1'; requestAnimationFrame(() => { h.style.transition = 'opacity 0.6s'; h.style.opacity = '0'; }); }
-$('btnRespawn').onclick = () => { $('dead').classList.add('hidden'); G.player.respawn(); input.requestLock(); };
+// en yakın kamp ateşinde uyan (eşyalar kaybolmaz)
+$('btnRespawn').onclick = () => {
+  const p = G.player; let best = null, bd = 1e9;
+  for (const r of G.structs.map.values()) if (r.k === 'fire') { const d = Math.hypot(r.x - p.x, r.z - p.z); if (d < bd) { bd = d; best = r; } }
+  $('dead').classList.add('hidden'); p.respawn(best ? { x: best.x, z: best.z } : null); input.requestLock();
+};
 
 // ---------------------------------------------------------------- kamera
 const camT = new THREE.Vector3();
@@ -612,15 +850,39 @@ function camBlock(t, dx, dy, dz, dist) {
   }
   return dist;
 }
+const _look = new THREE.Vector3();
 function updateCamera(dt) {
   const p = G.player;
-  G.yaw -= input.look.dx;
-  G.pitch = clamp(G.pitch + input.look.dy, -0.5, 1.2);
-  if (input.consume('camera')) G.camMode = (G.camMode + 1) % 3;
-  const dist = [4.5, 7.5, 2.6][G.camMode];
+  const aim = p.drawing ? 0.55 : 1; // yay çekerken kamera daha hassas
+  G.yaw -= input.look.dx * aim;
+  if (input.consume('camera')) {
+    G.camMode = (G.camMode + 1) % 3;
+    showHint(['Kamera: omuz üstü', 'Kamera: uzak', 'Kamera: birinci şahıs (gözünden)'][G.camMode], 2000);
+    if (G.camMode === 2) G.pitch = clamp(G.pitch - 0.28, -1.35, 1.35); else G.pitch = clamp(G.pitch + 0.28, -0.5, 1.2);
+  }
+  const FP = G.camMode === 2 && p.state !== 'dead' && !p.carriedBy;
+  G.ch.root.visible = !FP;
+  if (FP) {
+    G.pitch = clamp(G.pitch + input.look.dy * aim, -1.35, 1.35);
+    const cp = Math.cos(G.pitch), sp = Math.sin(G.pitch), sc = G.ch.root.scale.x;
+    camera.position.set(p.x + Math.sin(G.yaw) * 0.12, p.y + (p.swim ? 1.25 : p.crouch ? 1.05 : 1.62) * sc, p.z + Math.cos(G.yaw) * 0.12);
+    if (G.shake > 0) { G.shake = Math.max(0, G.shake - dt); const s = G.shake * 0.25; camera.position.x += (Math.random() - 0.5) * s; camera.position.y += (Math.random() - 0.5) * s; }
+    _look.set(camera.position.x + Math.sin(G.yaw) * cp, camera.position.y - sp, camera.position.z + Math.cos(G.yaw) * cp);
+    camera.lookAt(_look);
+    G.aimPitch = G.pitch;
+    const fov = p.drawing ? 60 - 14 * p.draw : p.sprinting && p.speed > 6 ? 76 : 70;
+    if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = lerp(camera.fov, fov, Math.min(1, dt * 8)); camera.updateProjectionMatrix(); }
+    p.fp = true;
+    return;
+  }
+  p.fp = false;
+  G.pitch = clamp(G.pitch + input.look.dy * aim, -0.5, 1.2);
+  const bowAim = p.item === 2 && p.drawing;
+  const dist = bowAim ? 2.6 : [4.5, 7.5, 4.5][G.camMode];
   const fx = Math.sin(G.yaw), fz = Math.cos(G.yaw), rx = -fz, rz = fx;
   const ty = p.y + (p.swim ? 1.2 : p.crouch ? 1.1 : p.state === 'dead' ? 0.7 : 1.55);
-  camT.set(p.x + rx * 0.45, lerp(camT.y || ty, ty, Math.min(1, dt * 12)), p.z + rz * 0.45);
+  G.shoulder = lerp(G.shoulder || 0.45, bowAim ? 0.75 : 0.45, Math.min(1, dt * 6));
+  camT.set(p.x + rx * G.shoulder, lerp(camT.y || ty, ty, Math.min(1, dt * 12)), p.z + rz * G.shoulder);
   const cp = Math.cos(G.pitch), sp = Math.sin(G.pitch);
   const want = camBlock(camT, -fx * cp, sp, -fz * cp, dist);
   G.camD = want < G.camD ? want : lerp(G.camD, want, Math.min(1, dt * 3));
@@ -631,7 +893,8 @@ function updateCamera(dt) {
   camera.position.set(cx, cy, cz);
   if (G.shake > 0) { G.shake = Math.max(0, G.shake - dt); const s = G.shake * 0.5; camera.position.x += (Math.random() - 0.5) * s; camera.position.y += (Math.random() - 0.5) * s; }
   camera.lookAt(camT.x + fx * 1.5, camT.y, camT.z + fz * 1.5);
-  const fov = p.sprinting && p.speed > 6 ? 68 : 60;
+  camera.getWorldDirection(_look); G.aimPitch = -Math.asin(clamp(_look.y, -1, 1));
+  const fov = bowAim ? 60 - 10 * p.draw : p.sprinting && p.speed > 6 ? 68 : 60;
   if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = lerp(camera.fov, fov, Math.min(1, dt * 6)); camera.updateProjectionMatrix(); }
 }
 
@@ -659,13 +922,17 @@ function renderPlayers() {
   $('players').innerHTML = rows.map((i) => `<div><span class="dot" style="background:${esc(i.color)}"></span>${esc(i.name)}${i.id === G.myId ? ' (sen)' : ''}</div>`).join('');
 }
 
-const hud = { hp: $('hpBar'), st: $('stBar') };
+const hud = { hp: $('hpBar'), st: $('stBar'), fd: $('fdBar') };
 let fpsT = 0, fpsN = 0;
 function updateHUD(dt) {
   const p = G.player;
   hud.hp.style.width = Math.max(0, p.hp) + '%';
   hud.st.style.width = p.stam + '%';
   hud.st.parentElement.classList.toggle('tired', p.exhausted);
+  hud.fd.style.width = p.food + '%';
+  hud.fd.parentElement.classList.toggle('low', p.food < 20);
+  if (p.food < 20 && !G.hungryHint) { G.hungryHint = true; showHint('Karnın acıktı! Bir şey ye (' + (COARSE ? 'YE' : 'X') + ').', 4000); }
+  if (p.food > 40) G.hungryHint = false;
   fpsT += dt; fpsN++;
   if (fpsT > 0.5) { const fps = Math.round(fpsN / fpsT); fpsT = 0; fpsN = 0; if (DEBUG || $('dbg').dataset.on) $('dbg').textContent = `${fps} FPS · ${G.ch.status().name}`; }
 }
@@ -689,12 +956,21 @@ function floatText(text, x, y, z, cls) {
 function updateLabels(dt) {
   const p = G.player;
   for (const v of G.mobs.views.values()) {
-    if (v.showHp > 0 && !v.dead && v.type === 'wolf' && Math.hypot(v.x - p.x, v.z - p.z) < 35) { if (placeEl(v.el, v.x, v.y + 1.25, v.z)) v.hpEl.style.width = v.hp + '%'; }
+    if (v.showHp > 0 && !v.dead && Math.hypot(v.x - p.x, v.z - p.z) < 40) { if (placeEl(v.el, v.x, v.y + (v.type === 'zombie' ? 2.2 : v.type === 'cow' ? 1.9 : v.type === 'chicken' ? 0.9 : 1.3), v.z)) v.hpEl.style.width = v.hp + '%'; }
     else if (v.el._vis !== false) { v.el.style.display = 'none'; v.el._vis = false; }
   }
   for (const r of G.others.list.values()) {
     if (Math.hypot(r.x - p.x, r.z - p.z) < 70) { if (placeEl(r.el, r.x, r.y + 2.25, r.z)) r.hpEl.style.width = Math.max(0, r.hp) + '%'; }
     else if (r.el._vis !== false) { r.el.style.display = 'none'; r.el._vis = false; }
+  }
+  if (G.raft) {
+    const b = G.raft.base, d = Math.hypot(b.x - p.x, b.z - p.z);
+    if (d < 90 && !G.won) {
+      const tot = Object.keys(RAFT_NEED).reduce((a, k) => a + Math.min(G.raftR[k], RAFT_NEED[k]), 0), need = Object.values(RAFT_NEED).reduce((a, n) => a + n, 0);
+      const txt = `KURTULUŞ SALI %${Math.round((100 * tot) / need)}`;
+      if (G.raftLbl._t !== txt) { G.raftLbl._t = txt; G.raftLbl.textContent = txt; }
+      placeEl(G.raftLbl, b.x, b.y + 4.2, b.z);
+    } else if (G.raftLbl._vis !== false) { G.raftLbl.style.display = 'none'; G.raftLbl._vis = false; }
   }
   for (let i = floats.length - 1; i >= 0; i--) {
     const f = floats[i]; f.t += dt; f.y += dt * 1.3;
@@ -716,7 +992,13 @@ function step(dt) {
     if (input.consume('attack') | input.consume('heavy')) { if (G.build.place()) sfx.ui(); else sfx.ui(); }
   } else input.consume('rotate');
   if (input.consume('interact')) doInteract();
+  if (input.consume('eat')) eatFood();
+  if (input.consume('swap')) { let i = G.slot; for (let t = 0; t < 3; t++) { i = (i + 1) % 3; if (!SLOTS[i].k || G.inv[SLOTS[i].k] > 0) break; } selectSlot(i); }
+  if (input.consume('map')) G.map.toggle();
   p.update(dt, input, G.yaw);
+  // üstünden geçilen eşyaları topla
+  if (p.state !== 'dead' && !p.carriedBy) { const ids = G.items.touching(p.x, p.y, p.z, performance.now()); if (ids.length) sendHost({ t: 'pick', ids }); }
+  if (!G.stats.raftSeen && Math.hypot(p.x - G.world.zones.raft.x, p.z - G.world.zones.raft.z) < 12) { G.stats.raftSeen = true; renderGoals(); showHint('Burası sal yeri! Malzemeleri getir ve SALA KOY\'a bas.', 6000); }
   if (p.carriedBy) {
     const c = G.others.list.get(p.carriedBy);
     if (c) { p.x = c.x; p.y = c.y + 2.0; p.z = c.z; p.ry = c.ry; p.ch.root.position.set(p.x, p.y, p.z); }
@@ -739,6 +1021,18 @@ function step(dt) {
   updateFx(dt);
   updateHUD(dt);
   updateLabels(dt);
+  G.items.update(G.time);
+  G.raft.update(dt);
+  updateArrows(dt);
+  showGear(G.ch, p.item, p.draw, p.drawing || G.inv.arrow > 0);
+  if (G.camMode === 2) G.vm.update(dt, p, Math.max(0.25, 1 - sky.night * 0.7));
+  $('cross').classList.toggle('hidden', !(G.camMode === 2 || (p.item === 2 && p.drawing)) || p.state === 'dead');
+  $('cross').classList.toggle('draw', p.drawing);
+  if (p.drawing) $('cross').style.setProperty('--d', String(1 - p.draw));
+  G.mapT = (G.mapT || 0) - dt;
+  if (G.mapT <= 0) { G.mapT = 0.1; G.map.draw(G, 0.1); for (let i = G.markers.length - 1; i >= 0; i--) { G.markers[i].t -= 0.1; if (G.markers[i].t <= 0) G.markers.splice(i, 1); } }
+  G.goalT = (G.goalT || 0) - dt;
+  if (G.goalT <= 0) { G.goalT = 0.5; renderGoals(); }
   input.endFrame();
 }
 
@@ -774,6 +1068,7 @@ function frame(now) {
   if (G.mode === 'play') step(dt);
   else if (G.mode !== 'lost') { if (G.mode === 'joining') checkWelcome(); menuView(dt); }
   renderer.render(scene, camera);
+  if (G.mode === 'play' && G.camMode === 2 && G.player && G.player.state !== 'dead' && !G.player.carriedBy && G.vm) G.vm.render(renderer);
 }
 
 // sekme arka plandayken ev sahibi dünyayı yönetmeye devam etsin
@@ -789,9 +1084,9 @@ function frame(now) {
   } catch (e) { /* worker yok */ }
 })();
 
-addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); if (G.vm) G.vm.resize(); });
 addEventListener('beforeunload', (e) => { if (G.mode === 'play' && G.isHost && G.net.peerCount > 0) { e.preventDefault(); e.returnValue = ''; } });
-if (DEBUG) { window.KAOS_STEP = (n, dt = 1 / 30) => { for (let i = 0; i < n && G.mode === 'play'; i++) step(dt); }; window.KAOS_INPUT = input; }
+if (DEBUG) { window.KAOS_CAM = camera; window.KAOS_SCENE = scene; window.KAOS_STEP = (n, dt = 1 / 30) => { for (let i = 0; i < n && G.mode === 'play'; i++) step(dt); }; window.KAOS_INPUT = input; }
 setupMenu();
 setAmbience(0);
 requestAnimationFrame(frame);
