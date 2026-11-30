@@ -76,7 +76,7 @@ makeWorld(Number.isFinite(SEED_Q) ? SEED_Q : (Math.random() * 2 ** 31) >>> 0);
 const input = new Input(canvas, $('touch'));
 input.enabled = false;
 input.onLockChange = () => updatePause();
-input.onModeChange = (on) => { updatePause(); if (on && G.mode === 'play') showHint('Sol: hareket · Sağ: kamera'); };
+input.onModeChange = (on) => { updatePause(); if (G.mode === 'play') placeHotbar(); if (on && G.mode === 'play') showHint('Sol: hareket · Sağ: kamera'); };
 let hintT = 0;
 function showHint(t, ms = 6000) { const h = $('hint'); h.textContent = t; h.style.opacity = '0.85'; clearTimeout(hintT); hintT = setTimeout(() => { h.style.opacity = '0'; }, ms); }
 
@@ -253,11 +253,7 @@ function enterPlay() {
   input.requestLock();
   updatePause();
   renderPlayers();
-  renderGoals();
-  setTimeout(() => {
-    banner('KAZA YERİ', 'Uçağınız adaya düştü! Sal yapıp kaçmanız lazım.', 'gold');
-    setTimeout(() => showHint(COARSE ? 'Yerdeki elmaların üstünden yürü, sonra YE\'ye bas' : 'Yerdeki elmaların üstünden yürü, sonra X ile ye', 7000), 4300);
-  }, 600);
+  setTimeout(() => banner('KAZA YERİ', 'Uçağınız ıssız bir adaya düştü. Hayatta kalın!', 'gold'), 600);
 }
 
 function addOther(info) {
@@ -407,7 +403,7 @@ function onSimMsg(m) {
         G.inv[k] += n; if (k in G.stats) G.stats[k] += n;
         floatText(`+${n} ${RES_NAMES[k]}`, p.x, p.y + 2.2 + row * 0.4, p.z, FOODS.includes(k) ? 'food' : 'give'); row++;
       }
-      if (row) { sfx.pickup(); renderInv(); renderGoals(); }
+      if (row) { sfx.pickup(); renderInv(); }
       break;
     }
     case 'node': {
@@ -635,12 +631,15 @@ function nodeFx(n, v) {
 }
 function renderInv() {
   const I = G.inv;
-  $('inv').innerHTML = ['wood', 'stone', 'fiber', 'ore', 'feather'].map((k) => `<span class="res ${k}${I[k] > 0 || k !== 'feather' ? '' : ' zero'}" title="${RES_NAMES[k]}">${I[k]}</span>`).join('');
+  $('inv').innerHTML = ['wood', 'stone', 'fiber', 'ore', 'feather', 'arrow'].map((k) => `<span class="res ${k}"><b>${I[k]}</b>${RES_NAMES[k]}</span>`).join('');
   const fl = FOODS.filter((k) => I[k] > 0);
-  $('food').innerHTML = fl.length ? fl.map((k) => `<button class="fd ${k}" data-k="${k}" title="${RES_NAMES[k]}">${I[k]}</button>`).join('') : '<span class="fdnone">yiyecek yok</span>';
+  $('food').innerHTML = fl.length ? fl.map((k) => `<button class="fd ${k}" data-k="${k}" title="Ye: ${RES_NAMES[k]}"><b>${I[k]}</b>${RES_NAMES[k]}</button>`).join('') : '<span class="fdnone">yiyecek yok</span>';
   if (G.build) G.build.renderBar();
   renderHotbar();
+  placeHotbar();
 }
+// telefonda alet çubuğu sol alttaki durum panelinin hemen üstünde durur
+function placeHotbar() { $('hotbar').style.bottom = input.touchMode ? ($('stats').offsetHeight + 16) + 'px' : ''; }
 // Alet çubuğu: El / Balta / Yay (+ ok üret). Yoksa tıklayınca üretir.
 const SLOTS = [{ k: null, name: 'El' }, { k: 'axe', name: 'Balta' }, { k: 'bow', name: 'Yay' }];
 const costTxt = (c) => Object.entries(c).map(([k, n]) => `${n} ${RES_NAMES[k]}`).join(', ');
@@ -664,7 +663,7 @@ function craft(k) {
   for (const [kk, n] of Object.entries(R.cost)) G.inv[kk] -= n;
   for (const [kk, n] of Object.entries(R.give)) G.inv[kk] += n;
   sfx.craft(); floatText(`${R.name} üretildi!`, G.player.x, G.player.y + 2.3, G.player.z, 'give');
-  renderInv(); renderGoals();
+  renderInv();
   return true;
 }
 function selectSlot(i) {
@@ -690,9 +689,9 @@ function cookAll() {
   if (f) { parts.emit(f.x, f.y + 1, f.z, { n: 14, color: '#777', spread: 0.4, speed: 1, up: 2.5, size: 0.4, life: 1.4, grav: 0.5, grow: true }); glow.emit(f.x, f.y + 0.8, f.z, { n: 12, color: '#ffb02a', spread: 0.3, speed: 2, up: 3, size: 0.1, life: 0.6, grav: -2 }); }
   (sfx.sizzle || sfx.burn)(1);
   floatText(`${n} et pişti!`, G.player.x, G.player.y + 2.3, G.player.z, 'food');
-  renderInv(); renderGoals();
+  renderInv();
 }
-function setRaft(r) { G.raftR = { ...r }; if (G.raft) G.raft.set(r); renderGoals(); }
+function setRaft(r) { G.raftR = { ...r }; if (G.raft) G.raft.set(r); }
 // En uygun yiyeceği (ya da seçileni) ye
 function eatFood(k) {
   const p = G.player;
@@ -709,7 +708,7 @@ function eatFood(k) {
     banner(E.name, E.sub, 'gold'); sfx.boing(1); sfx.boing(0.6);
     glow.emit(p.x, p.y + 1.2, p.z, { n: 26, color: '#ff5fa2', spread: 0.6, speed: 4, up: 3, size: 0.12, life: 0.8, grav: -2 });
   }
-  renderInv(); renderGoals();
+  renderInv();
 }
 $('food').addEventListener('pointerdown', (e) => { const b = e.target.closest('.fd'); if (b) { e.stopPropagation(); e.preventDefault(); eatFood(b.dataset.k); } });
 $('map').addEventListener('pointerdown', (e) => { e.stopPropagation(); G.map && G.map.toggle(); });
@@ -718,26 +717,8 @@ function raftItems() {
   for (const k in RAFT_NEED) { const c = Math.min(G.inv[k], RAFT_NEED[k] - (G.raftR[k] || 0)); if (c > 0) { out[k] = c; n += c; } }
   return n ? out : null;
 }
-// Görev listesi: adım adım ne yapacağını söyler, salın ilerlemesini hep gösterir
-function renderGoals() {
-  if (!G.player) return;
-  const S = G.stats, R = G.raftR, I = G.inv;
-  let step;
-  if (G.won) step = 'Kurtuldunuz! İstersen adada takılmaya devam et.';
-  else if (!S.ate) step = COARSE ? 'Yerdeki elmaları topla, YE\'ye bas' : 'Yerdeki elmaları topla, X ile ye';
-  else if (!I.axe) step = 'Odun, taş ve lif (çalı) topla, BALTA üret (alttaki çubuk)';
-  else if (!S.cooked) step = 'Bir tavuk, koyun ya da inek avla; eti kamp ateşinde PİŞİR';
-  else if (!I.bow) step = 'YAY üret (5 odun, 4 lif); tavuk tüyüyle ok yap';
-  else if (!S.raftSeen) step = 'Sal yerine git (haritada turuncu nokta)';
-  else if (R.ore < RAFT_NEED.ore && I.ore + R.ore < RAFT_NEED.ore) step = 'Cevher: koyu, sarı benekli kayaları kır (haritada sarı)';
-  else if (R.stone < RAFT_NEED.stone && I.stone + R.stone < RAFT_NEED.stone) step = 'Taş: gri kayalara vur';
-  else step = 'Malzemeleri sala götür ve TUT/E ile koy';
-  const parts = Object.keys(RAFT_NEED).map((k) => { const ok = R[k] >= RAFT_NEED[k]; return `<span class="${ok ? 'ok' : ''}">${RES_NAMES[k]} ${Math.min(R[k], RAFT_NEED[k])}/${RAFT_NEED[k]}</span>`; }).join('');
-  const html = `<div class="gs">${esc(step)}</div><div class="gr"><b>SAL</b>${parts}</div>`;
-  if ($('goal')._h !== html) { $('goal')._h = html; $('goal').innerHTML = html; }
-}
 function showWin(m) {
-  G.won = true; G.raft.launch(); renderGoals();
+  G.won = true; G.raft.launch();
   const mins = Math.max(1, Math.round((m.secs || 0) / 60));
   $('winTxt').innerHTML = `Sal tamamlandı ve denize açıldı!<br><b>${m.day || 1}. gün</b>, yaklaşık <b>${mins} dakika</b> sürdü.`;
   setTimeout(() => { $('win').classList.remove('hidden'); if (document.exitPointerLock) document.exitPointerLock(); }, 2500);
@@ -998,7 +979,7 @@ function step(dt) {
   p.update(dt, input, G.yaw);
   // üstünden geçilen eşyaları topla
   if (p.state !== 'dead' && !p.carriedBy) { const ids = G.items.touching(p.x, p.y, p.z, performance.now()); if (ids.length) sendHost({ t: 'pick', ids }); }
-  if (!G.stats.raftSeen && Math.hypot(p.x - G.world.zones.raft.x, p.z - G.world.zones.raft.z) < 12) { G.stats.raftSeen = true; renderGoals(); showHint('Burası sal yeri! Malzemeleri getir ve SALA KOY\'a bas.', 6000); }
+  if (!G.stats.raftSeen && Math.hypot(p.x - G.world.zones.raft.x, p.z - G.world.zones.raft.z) < 12) { G.stats.raftSeen = true; showHint('Burası sal yeri! Malzemeleri getir ve SALA KOY\'a bas.', 6000); }
   if (p.carriedBy) {
     const c = G.others.list.get(p.carriedBy);
     if (c) { p.x = c.x; p.y = c.y + 2.0; p.z = c.z; p.ry = c.ry; p.ch.root.position.set(p.x, p.y, p.z); }
@@ -1031,8 +1012,6 @@ function step(dt) {
   if (p.drawing) $('cross').style.setProperty('--d', String(1 - p.draw));
   G.mapT = (G.mapT || 0) - dt;
   if (G.mapT <= 0) { G.mapT = 0.1; G.map.draw(G, 0.1); for (let i = G.markers.length - 1; i >= 0; i--) { G.markers[i].t -= 0.1; if (G.markers[i].t <= 0) G.markers.splice(i, 1); } }
-  G.goalT = (G.goalT || 0) - dt;
-  if (G.goalT <= 0) { G.goalT = 0.5; renderGoals(); }
   input.endFrame();
 }
 

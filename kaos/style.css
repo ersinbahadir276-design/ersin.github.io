@@ -32,14 +32,14 @@ button.big:active { transform: translateY(4px); box-shadow: 0 2px 0 #b8431a; }
 .lbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffd23f, #ff6b35); transition: width 0.2s; }
 
 #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
-#bars { position: absolute; left: 142px; top: 12px; display: flex; flex-direction: column; gap: 6px; padding-left: env(safe-area-inset-left); }
+#bars { position: static; display: flex; flex-direction: column; gap: 6px; padding-left: env(safe-area-inset-left); }
 .bar { width: 200px; height: 14px; background: rgba(0, 0, 0, 0.45); border-radius: 8px; overflow: hidden; border: 2px solid rgba(0, 0, 0, 0.3); }
 .bar.st { height: 9px; width: 160px; }
 .bar i { display: block; height: 100%; transition: width 0.15s; }
 .bar.hp i { background: linear-gradient(90deg, #d1495b, #ff7b6b); }
 .bar.st i { background: linear-gradient(90deg, #f7c548, #ffe38a); }
-.bar.fd { height: 10px; width: 180px; }
-.bar.fd i { background: linear-gradient(90deg, #b5651d, #f0a14a); }
+.bar.hunger { height: 10px; width: 180px; }
+.bar.hunger i { background: linear-gradient(90deg, #b5651d, #f0a14a); }
 .bar.low { animation: tired 0.6s infinite; }
 .bar.tired { animation: tired 0.5s infinite; }
 @keyframes tired { 50% { opacity: 0.4; } }
@@ -106,7 +106,7 @@ body.touch #touch { display: block; }
 #room b { font-family: 'Lilita One', 'Nunito', sans-serif; font-weight: 400; font-size: 18px; letter-spacing: 3px; color: #ffd23f; }
 #pvpTag { color: #ff8a7a; font-weight: 900; }
 #hint { top: 96px !important; }
-#players { position: absolute; left: 12px; bottom: 78px; font-size: 12px; line-height: 1.7; text-shadow: 0 1px 2px #000; }
+#players { position: absolute; left: 138px; top: 12px; font-size: 12px; line-height: 1.7; text-shadow: 0 1px 2px #000; }
 #players .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
 .ptag { position: absolute; left: 0; top: 0; text-align: center; font-size: 13px; text-shadow: 0 1px 2px #000, 0 0 4px rgba(0, 0, 0, 0.8); white-space: nowrap; }
 .ptag .php { display: block; margin: 2px auto 0; width: 44px; height: 5px; background: rgba(0, 0, 0, 0.55); border-radius: 3px; overflow: hidden; }
@@ -114,7 +114,7 @@ body.touch #touch { display: block; }
 #lost { z-index: 40; background: rgba(10, 18, 30, 0.7); }
 body.touch #room { top: 6px; }
 
-#inv { position: absolute; left: 142px; top: 64px; display: flex; gap: 6px; }
+#inv { display: grid; grid-template-columns: repeat(3, auto); gap: 4px; justify-content: start; }
 .res.zero { display: none; }
 .res { display: inline-flex; align-items: center; gap: 5px; background: rgba(0, 0, 0, 0.4); padding: 3px 9px 3px 5px; border-radius: 9px; font-weight: 900; font-size: 15px; }
 .res::before { content: ''; width: 16px; height: 16px; border-radius: 4px; }
@@ -125,7 +125,7 @@ body.touch #room { top: 6px; }
 .res.feather::before { background: linear-gradient(160deg, #fff, #e8dcc0); border-radius: 2px 12px 2px 12px; }
 .res { font-size: 14px; padding: 2px 8px 2px 4px; }
 /* yiyecekler (dokununca yenir) */
-#food { position: absolute; left: 142px; top: 92px; display: flex; gap: 5px; flex-wrap: wrap; max-width: 340px; }
+#food { display: flex; gap: 4px; flex-wrap: wrap; max-width: 236px; }
 .fd { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 4px; border-radius: 9px; background: rgba(0, 0, 0, 0.45); border: 2px solid rgba(255, 255, 255, 0.15); font-weight: 900; font-size: 13px; color: #fff; }
 .fd::before { content: ''; width: 16px; height: 16px; border-radius: 50%; }
 .fd.apple::before { background: radial-gradient(circle at 35% 35%, #ff7a6b, #d1281d); }
@@ -140,13 +140,6 @@ body.touch #room { top: 6px; }
 /* mini harita */
 #map { position: absolute; left: 10px; top: 10px; width: 118px; height: 118px; border-radius: 50%; background: rgba(0, 0, 0, 0.3); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4); cursor: pointer; transition: width 0.2s, height 0.2s; touch-action: none; }
 #map.big { width: 270px; height: 270px; z-index: 3; }
-/* görev */
-#goal { position: absolute; left: 12px; top: 136px; max-width: 300px; font-size: 12px; text-shadow: 0 1px 2px #000; }
-#goal .gs { font-weight: 900; font-size: 13px; color: #ffe38a; background: rgba(0, 0, 0, 0.4); padding: 4px 8px; border-radius: 8px; display: inline-block; }
-#goal .gr { margin-top: 4px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-#goal .gr b { font-family: 'Lilita One', 'Nunito', sans-serif; font-weight: 400; color: #ff6b35; letter-spacing: 1px; }
-#goal .gr span { background: rgba(0, 0, 0, 0.35); padding: 1px 6px; border-radius: 6px; }
-#goal .gr span.ok { color: #7dff9a; }
 /* alet çubuğu */
 #hotbar { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; gap: 5px; }
 body.building #hotbar { display: none; }
@@ -160,7 +153,7 @@ body.building #hotbar { display: none; }
 .hb.can { opacity: 1; border-color: #4ecb71; }
 .hb.arrowc { min-width: 74px; }
 body.touch .hb kbd { display: none; }
-body.touch #hotbar { bottom: 6px; transform: translateX(-64%); }
+body.touch #hotbar { left: 8px; transform: none; }
 body.touch .hb { min-width: 56px; height: 52px; padding: 3px 6px; }
 /* nişangâh */
 #cross { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
@@ -170,7 +163,7 @@ body.touch .hb { min-width: 56px; height: 52px; padding: 3px 6px; }
 .float.food { color: #ffd27a; font-size: 17px; }
 .tag3d { position: absolute; left: 0; top: 0; font-family: 'Lilita One', 'Nunito', sans-serif; font-size: 15px; color: #ffd23f; text-shadow: 0 2px 0 #000, 0 0 6px rgba(0, 0, 0, 0.8); white-space: nowrap; letter-spacing: 1px; }
 #win { z-index: 35; background: rgba(10, 18, 30, 0.45); }
-@media (max-height: 520px) { #goal { top: 132px; max-width: 270px; font-size: 11px; } #goal .gs { font-size: 12px; } }
+@media (max-height: 520px) { #stats { gap: 4px; } .res, .fd { font-size: 11px; } }
 #buildBar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 6px; max-width: calc(100vw - 40px); overflow-x: auto; pointer-events: auto; padding: 4px; scrollbar-width: none; }
 body.touch #buildBar { bottom: auto; top: 46px; left: 130px; right: 250px; transform: none; max-width: none; }
 .bp { flex: none; display: flex; flex-direction: column; align-items: center; padding: 6px 10px; border-radius: 10px; background: rgba(20, 28, 44, 0.85); border: 2px solid rgba(255, 255, 255, 0.15); font-size: 13px; }
@@ -206,3 +199,26 @@ body.building .tbtn[data-act="attack"]::after { content: 'KOY'; position: absolu
   .cols .col:last-child button.big { margin-top: 26px; }
   .or { margin: 8px 0 6px; }
 }
+
+/* sol alt durum paneli: barlar + envanter (yalnızca yiyecekler dokunulabilir) */
+#ui2 > #stats { pointer-events: none; }
+#stats { position: absolute; left: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 12px; background: rgba(0, 0, 0, 0.28); padding-left: calc(10px + env(safe-area-inset-left)); }
+#stats .fd { pointer-events: auto; }
+.brow { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 900; letter-spacing: 0.5px; text-shadow: 0 1px 2px #000; }
+.brow span { width: 44px; opacity: 0.85; }
+.bar.hp, .bar.hunger, .bar.st { width: 150px; height: 11px; }
+.res b, .fd b { font-size: 14px; margin-right: 1px; }
+.res { font-size: 12px; font-weight: 700; gap: 4px; }
+.fd { font-size: 12px; font-weight: 700; }
+body.touch #stats { left: 8px; bottom: 8px; padding: 6px 8px; }
+.res.arrow::before { background: linear-gradient(135deg, transparent 42%, #a8743f 42%, #a8743f 58%, transparent 58%), linear-gradient(135deg, #8d8d88 0 30%, transparent 30%); border-radius: 0; }
+.res, .fd { justify-content: flex-start; }
+/* telefon: sol sütunu sıkılaştır (harita, alet çubuğu ve durum paneli üst üste binmesin) */
+body.touch #map:not(.big) { width: 96px; height: 96px; }
+body.touch #players { left: 114px; top: 8px; }
+body.touch #stats { gap: 4px; padding: 5px 7px; }
+body.touch #food { max-width: 330px; }
+body.touch .brow { font-size: 9px; }
+body.touch .bar.hp, body.touch .bar.hunger, body.touch .bar.st { height: 9px; width: 130px; }
+body.touch .hb { height: 46px; min-width: 52px; }
+body.touch .hb small { font-size: 9px; }
