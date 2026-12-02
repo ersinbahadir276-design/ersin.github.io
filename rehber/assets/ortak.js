@@ -4,7 +4,8 @@
 (function () {
   var DOLGU = ['ruyada', 'ruyamda', 'ruya', 'ruyalar', 'gormek', 'gordum', 'gordu', 'gorduk', 'goruyorum', 'gorme', 'gorulmesi',
     'ne', 'nedir', 'demek', 'anlami', 'anlamina', 'gelir', 'tabiri', 'yorumu', 'bir', 'bi', 've', 'ile', 'icin', 'da', 'de',
-    'cok', 'ben', 'benim', 'beni', 'olmak', 'oldu', 'oldum', 'olan', 'icinde'];
+    'cok', 'ben', 'benim', 'beni', 'bana', 'sen', 'seni', 'sana', 'onu', 'ona', 'bu', 'biri', 'birini', 'birisi', 'birinin',
+    'sonra', 'gibi', 'ama', 'ki', 'mi', 'mu', 'olmak', 'oldu', 'oldum', 'olan', 'icinde'];
   function norm(s) {
     return s.toLocaleLowerCase('tr')
       .replace(/ı/g, 'i').replace(/i̇/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u')
@@ -15,21 +16,37 @@
     return norm(q).split(' ').filter(function (w) { return w.length >= 2 && DOLGU.indexOf(w) === -1; });
   }
   // Kelimenin kökü: ilk 4 harf (Türkçe ekleri atmak için basit bir yaklaşım)
-  function eslesir(w, hay) {
+  // İleri eşleşme: sitedeki kelime, aranan kelimenin köküyle başlıyor ("kediler" → "kedi").
+  function ileri(w, hay) {
     var kok = w.slice(0, Math.min(w.length, 4));
-    for (var i = 0; i < hay.length; i++) {
-      var h = hay[i];
-      if (h.indexOf(kok) === 0) return true;
-      // "dislerim" → "dis", "kopekler" → "kopek": aranan kelime, kısa bir kelimenin ekli hâli
-      if (h.length >= 3 && w.indexOf(h) === 0) return true;
-    }
+    for (var i = 0; i < hay.length; i++) if (hay[i].indexOf(kok) === 0) return true;
     return false;
   }
-  window.RB = { norm: norm, kelimeler: kelimeler, eslesir: eslesir };
+  // Ters eşleşme: aranan kelime, kısa bir kelimenin ekli hâli ("dislerim" → "dis").
+  function ters(w, hay) {
+    for (var i = 0; i < hay.length; i++) if (hay[i].length >= 3 && w.indexOf(hay[i]) === 0) return true;
+    return false;
+  }
+  // Ters eşleşme yalnızca kelimenin hiçbir yerde ileri eşleşmesi yoksa kullanılır;
+  // böylece "karpuz" yanlışlıkla "kar" ile eşleşmez.
+  function eslestirici(ws, tumHay) {
+    var mod = {};
+    ws.forEach(function (w) {
+      // Kısa kelimeler ("kar", "at") birebir geçiyorsa yalnızca birebir eşleşsin
+      if (w.length <= 3 && tumHay.some(function (h) { return h.indexOf(w) !== -1; })) mod[w] = 'tam';
+      else mod[w] = tumHay.some(function (h) { return ileri(w, h); }) ? 'ileri' : 'ters';
+    });
+    return function (w, hay) {
+      if (mod[w] === 'tam') return hay.indexOf(w) !== -1;
+      return mod[w] === 'ileri' ? ileri(w, hay) : ters(w, hay);
+    };
+  }
+  window.RB = { norm: norm, kelimeler: kelimeler, eslestirici: eslestirici };
   var dizin = (window.ARAMA || []).map(function (r) { return { r: r, hay: norm(r.b + ' ' + r.k).split(' ') }; });
   function ara(q) {
     var ws = kelimeler(q);
     if (!ws.length) return [];
+    var eslesir = eslestirici(ws, dizin.map(function (o) { return o.hay; }));
     var tum = dizin.filter(function (o) { return ws.every(function (w) { return eslesir(w, o.hay); }); });
     if (!tum.length) tum = dizin.filter(function (o) { return ws.some(function (w) { return eslesir(w, o.hay); }); });
     return tum.map(function (o) { return o.r; });
