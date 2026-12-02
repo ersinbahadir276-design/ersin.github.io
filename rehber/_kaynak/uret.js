@@ -56,8 +56,8 @@ ${jsonld}
 </head>
 <body>
 <header class="site"><div class="wrap">
-  <a class="logo" href="${ust}">🌙 Rüya<span>Burç</span></a>
-  <nav><a href="${ust}ruya/">Rüya Tabirleri</a><a href="${ust}burc/">Burçlar</a></nav>
+  <a class="logo" href="${ust}">Rüya ve Burç Rehberi</a>
+  <nav><a href="${ust}ruya/">Rüyalar</a><a href="${ust}burc/">Burçlar</a></nav>
 </div></header>
 ${hero}
 <main><div class="wrap">
@@ -79,13 +79,13 @@ const reklam = id => `<!-- REKLAM ALANI: AdSense reklam birimi kodunu bu div'in 
 
 function ruyaListesi(id, ust, liste = ruyalar) {
   return `<div class="tools" id="${id}">
-${liste.map(r => `  <a class="tool" href="${ust}ruya/${r.slug}/"><span class="ic">${r.ikon}</span><span>${r.baslik}</span></a>`).join('\n')}
+${liste.map(r => `  <a class="tool" href="${ust}ruya/${r.slug}/">${r.baslik}</a>`).join('\n')}
 </div>
 <p class="empty" id="${id}-bos" hidden>Bu rüya henüz eklenmedi. Yakında yeni rüya tabirleri eklenecek.</p>`;
 }
 function burcListesi(ust) {
   return `<div class="tools zodiac">
-${burclar.map(b => `  <a class="tool" href="${ust}burc/${b.slug}/"><span class="ic">${b.sembol}</span><b>${b.ad}</b><small>${tarih(b)}</small></a>`).join('\n')}
+${burclar.map(b => `  <a class="tool" href="${ust}burc/${b.slug}/"><b>${b.ad}</b><small>${tarih(b)}</small></a>`).join('\n')}
 </div>`;
 }
 const burcVeri = `var BURCLAR = ${JSON.stringify(burclar.map(b => ({ slug: b.slug, ad: b.ad, sembol: b.sembol, bas: b.bas, bit: b.bit, element: b.element, gezegen: b.gezegen })))};`;
@@ -147,7 +147,7 @@ for (const b of burclar) {
   const yol = `burc/${b.slug}/`;
   const uyumlu = b.uyumlu.map(s => burcMap[s]);
   const govde = `<article>
-<h1>${b.sembol} ${b.ad} Burcu Özellikleri</h1>
+<h1>${b.ad} Burcu Özellikleri</h1>
 <div class="summary"><b>Kısaca:</b> ${b.ozet}</div>
 <div class="facts">
   <div><small>Tarih aralığı</small><b>${tarih(b)}</b></div>
@@ -159,8 +159,8 @@ ${reklam('reklam-ust')}
 <h2>${b.ad} burcu genel özellikleri</h2>
 ${b.genel.map(p => `<p>${p}</p>`).join('\n')}
 <div class="cols">
-  <div class="card"><h3 style="margin-top:0">✅ Güçlü yönleri</h3><ul>${b.guclu.map(x => `<li>${x}</li>`).join('')}</ul></div>
-  <div class="card"><h3 style="margin-top:0">⚠️ Zayıf yönleri</h3><ul>${b.zayif.map(x => `<li>${x}</li>`).join('')}</ul></div>
+  <div class="card"><h3 style="margin-top:0">Güçlü yönleri</h3><ul>${b.guclu.map(x => `<li>${x}</li>`).join('')}</ul></div>
+  <div class="card"><h3 style="margin-top:0">Zayıf yönleri</h3><ul>${b.zayif.map(x => `<li>${x}</li>`).join('')}</ul></div>
 </div>
 <h2>${b.ad} burcu aşk ve ilişkiler</h2>
 <p>${b.ask}</p>
@@ -194,7 +194,7 @@ const burcumNeJs = `${burcVeri}
 function burcGoster() {
   var b = burcBul(Number(document.getElementById('ba').value), Number(document.getElementById('bg').value));
   document.getElementById('burcSonuc').innerHTML = b
-    ? '<div class="score">' + b.sembol + ' ' + b.ad + '</div><p>' + b.element + ' elementi · Yönetici gezegen: ' + b.gezegen + '</p><a href="' + KOK + 'burc/' + b.slug + '/">' + b.ad + ' burcunun tüm özelliklerini oku →</a>'
+    ? '<div class="score">' + b.ad + '</div><p>' + b.element + ' elementi · Yönetici gezegen: ' + b.gezegen + '</p><a href="' + KOK + 'burc/' + b.slug + '/">' + b.ad + ' burcunun tüm özelliklerini oku →</a>'
     : '';
 }
 document.getElementById('bg').addEventListener('change', burcGoster);
@@ -210,7 +210,7 @@ yaz('burc/index.html', sayfa({
 ${burcumNe}
 <h2>12 burç ve tarihleri</h2>
 ${burcListesi('../')}
-<p><a href="uyum/">💞 İki burcun uyumunu hesapla →</a></p>
+<p><a href="uyum/">İki burcun uyumunu hesapla →</a></p>
 ${reklam('reklam-orta')}
 <h2>Burçların elementleri</h2>
 <p>Astrolojide 12 burç dört elemente ayrılır. <b>Ateş</b> burçları (Koç, Aslan, Yay) enerjik ve tutkulu; <b>toprak</b> burçları (Boğa, Başak, Oğlak) pratik ve istikrarlı; <b>hava</b> burçları (İkizler, Terazi, Kova) zihinsel ve sosyal; <b>su</b> burçları (Yengeç, Akrep, Balık) ise duygusal ve sezgisel olarak tanımlanır.</p>
@@ -219,7 +219,7 @@ ${reklam('reklam-orta')}
 }));
 
 // ------------------------------------------------------------ BURÇ UYUMU
-const secenek = burclar.map(b => `<option value="${b.slug}">${b.sembol} ${b.ad}</option>`).join('');
+const secenek = burclar.map(b => `<option value="${b.slug}">${b.ad}</option>`).join('');
 yaz('burc/uyum/index.html', sayfa({
   yol: 'burc/uyum/', baslik: `Burç Uyumu Hesaplama – Aşk Uyumu Testi | ${SITE}`,
   aciklama: 'İki burç arasındaki aşk ve ilişki uyumunu elementlere ve burçlar arasındaki açıya göre hesaplayın. Koç-Aslan, Boğa-Başak ve tüm burç eşleşmeleri.',
@@ -257,7 +257,7 @@ function hesapla() {
   var d = Math.abs(i - j); d = Math.min(d, 12 - d);
   var A = BURCLAR[i], B = BURCLAR[j], r = ACI[d];
   document.getElementById('sonuc').innerHTML =
-    '<div>' + A.sembol + ' ' + A.ad + ' + ' + B.sembol + ' ' + B.ad + '</div>' +
+    '<div>' + A.ad + ' + ' + B.ad + '</div>' +
     '<div class="score">%' + r[0] + '</div><div class="bar"><i style="width:' + r[0] + '%"></i></div>' +
     '<p><b>' + r[1] + ' · ' + A.element + ' + ' + B.element + '</b></p><p>' + r[2] + '</p>' +
     '<p><a href="../' + A.slug + '/">' + A.ad + ' burcu özellikleri</a> · <a href="../' + B.slug + '/">' + B.ad + ' burcu özellikleri</a></p>';
@@ -272,21 +272,21 @@ yaz('index.html', sayfa({
   aciklama: 'Rüyada ne gördünüz? En çok merak edilen rüyaların anlamları, 12 burcun özellikleri, burç uyumu ve "burcum ne" aracı. Uzun, açıklayıcı ve anlaşılır yorumlar.',
   hero: `<section class="hero"><div class="wrap">
   <h1>Rüyanda ne gördün?</h1>
-  <p>Rüyalarının anlamını ve burcunun sırlarını keşfet.</p>
-  <input class="search ui" type="search" placeholder="Ör. yılan, diş dökülmesi, para, bebek…" data-liste="ana" aria-label="Rüya ara">
+  <p>Rüya tabirleri ve burç yorumları.</p>
+  <input class="search" type="search" placeholder="Ör. yılan, diş dökülmesi, para, bebek…" data-liste="ana" aria-label="Rüya ara">
 </div></section>`,
   govde: `<h2 style="margin-top:6px">Rüya tabirleri</h2>
 ${ruyaListesi('ana', '', ruyalar)}
 ${reklam('reklam-ust')}
 <h2>En çok merak edilen rüyalar</h2>
 <div class="tools">
-${populer.map(r => `  <a class="tool" href="ruya/${r.slug}/"><span class="ic">${r.ikon}</span><span>${r.baslik}<small>${r.ozet.split(';')[0].slice(0, 70)}…</small></span></a>`).join('\n')}
+${populer.map(r => `  <a class="tool" href="ruya/${r.slug}/"><span>${r.baslik}<small>${r.ozet.split(';')[0].slice(0, 70)}…</small></span></a>`).join('\n')}
 </div>
 <h2>Burçlar</h2>
 ${burcumNe}
 <br>
 ${burcListesi('')}
-<p><a href="burc/uyum/">💞 Burç uyumunu hesapla →</a></p>
+<p><a href="burc/uyum/">Burç uyumunu hesapla →</a></p>
 ${reklam('reklam-orta')}`,
   betik: `var KOK = '';\n${burcumNeJs}`
 }));

@@ -19,8 +19,8 @@
 </head>
 <body>
 <header class="site"><div class="wrap">
-  <a class="logo" href="../../">🌙 Rüya<span>Burç</span></a>
-  <nav><a href="../../ruya/">Rüya Tabirleri</a><a href="../../burc/">Burçlar</a></nav>
+  <a class="logo" href="../../">Rüya ve Burç Rehberi</a>
+  <nav><a href="../../ruya/">Rüyalar</a><a href="../../burc/">Burçlar</a></nav>
 </div></header>
 
 <main><div class="wrap">
@@ -29,8 +29,8 @@
 <p>İki burcu seçin. Uyum yorumu, geleneksel astrolojide kullanılan iki temel ölçüte dayanır: burçların <b>elementleri</b> ve burç kuşağında aralarındaki <b>açı</b>.</p>
 <div class="card ui">
   <div class="grid2">
-    <div><label for="a">1. burç</label><select id="a"><option value="koc-burcu">♈ Koç</option><option value="boga-burcu">♉ Boğa</option><option value="ikizler-burcu">♊ İkizler</option><option value="yengec-burcu">♋ Yengeç</option><option value="aslan-burcu">♌ Aslan</option><option value="basak-burcu">♍ Başak</option><option value="terazi-burcu">♎ Terazi</option><option value="akrep-burcu">♏ Akrep</option><option value="yay-burcu">♐ Yay</option><option value="oglak-burcu">♑ Oğlak</option><option value="kova-burcu">♒ Kova</option><option value="balik-burcu">♓ Balık</option></select></div>
-    <div><label for="b">2. burç</label><select id="b"><option value="koc-burcu">♈ Koç</option><option value="boga-burcu">♉ Boğa</option><option value="ikizler-burcu">♊ İkizler</option><option value="yengec-burcu">♋ Yengeç</option><option value="aslan-burcu">♌ Aslan</option><option value="basak-burcu">♍ Başak</option><option value="terazi-burcu">♎ Terazi</option><option value="akrep-burcu">♏ Akrep</option><option value="yay-burcu">♐ Yay</option><option value="oglak-burcu">♑ Oğlak</option><option value="kova-burcu">♒ Kova</option><option value="balik-burcu">♓ Balık</option></select></div>
+    <div><label for="a">1. burç</label><select id="a"><option value="koc-burcu">Koç</option><option value="boga-burcu">Boğa</option><option value="ikizler-burcu">İkizler</option><option value="yengec-burcu">Yengeç</option><option value="aslan-burcu">Aslan</option><option value="basak-burcu">Başak</option><option value="terazi-burcu">Terazi</option><option value="akrep-burcu">Akrep</option><option value="yay-burcu">Yay</option><option value="oglak-burcu">Oğlak</option><option value="kova-burcu">Kova</option><option value="balik-burcu">Balık</option></select></div>
+    <div><label for="b">2. burç</label><select id="b"><option value="koc-burcu">Koç</option><option value="boga-burcu">Boğa</option><option value="ikizler-burcu">İkizler</option><option value="yengec-burcu">Yengeç</option><option value="aslan-burcu">Aslan</option><option value="basak-burcu">Başak</option><option value="terazi-burcu">Terazi</option><option value="akrep-burcu">Akrep</option><option value="yay-burcu">Yay</option><option value="oglak-burcu">Oğlak</option><option value="kova-burcu">Kova</option><option value="balik-burcu">Balık</option></select></div>
   </div>
   <div class="result" id="sonuc"></div>
 </div>
@@ -66,7 +66,7 @@ function hesapla() {
   var d = Math.abs(i - j); d = Math.min(d, 12 - d);
   var A = BURCLAR[i], B = BURCLAR[j], r = ACI[d];
   document.getElementById('sonuc').innerHTML =
-    '<div>' + A.sembol + ' ' + A.ad + ' + ' + B.sembol + ' ' + B.ad + '</div>' +
+    '<div>' + A.ad + ' + ' + B.ad + '</div>' +
     '<div class="score">%' + r[0] + '</div><div class="bar"><i style="width:' + r[0] + '%"></i></div>' +
     '<p><b>' + r[1] + ' · ' + A.element + ' + ' + B.element + '</b></p><p>' + r[2] + '</p>' +
     '<p><a href="../' + A.slug + '/">' + A.ad + ' burcu özellikleri</a> · <a href="../' + B.slug + '/">' + B.ad + ' burcu özellikleri</a></p>';
