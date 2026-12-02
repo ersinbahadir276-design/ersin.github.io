@@ -75,13 +75,15 @@
   });
   function yorumBul(metin) {
     var ws = RB.kelimeler(metin);
+    var tumHay = []; VERI.forEach(function (v) { tumHay.push(v.ad); v.d.forEach(function (h) { tumHay.push(h); }); });
+    var eslesir = RB.eslestirici(ws, tumHay);
     var bulunan = [];
     VERI.forEach(function (v) {
-      var adEs = ws.filter(function (w) { return RB.eslesir(w, v.ad); });
+      var adEs = ws.filter(function (w) { return eslesir(w, v.ad); });
       if (!adEs.length) return;
       var diger = ws.filter(function (w) { return adEs.indexOf(w) === -1; });
       var durumlar = v.r.d.map(function (d, i) {
-        var puan = diger.filter(function (w) { return RB.eslesir(w, v.d[i]); }).length;
+        var puan = diger.filter(function (w) { return eslesir(w, v.d[i]); }).length;
         return { d: d, puan: puan };
       }).filter(function (x) { return x.puan > 0; }).sort(function (a, b) { return b.puan - a.puan; }).slice(0, 2);
       bulunan.push({ r: v.r, puan: adEs.length * 3 + durumlar.length, durumlar: durumlar, ilk: ws.indexOf(adEs[0]) });

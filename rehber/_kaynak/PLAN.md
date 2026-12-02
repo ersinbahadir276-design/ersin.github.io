@@ -55,3 +55,4 @@ Hedef: 3 ayda ~200, 6 ayda ~400 rüya.
 - 2026-12-02: Ana sayfa yeniden tasarlandı (kategoriler, burcum ne + burç uyumu, burç ızgarası, çok merak edilenler, yeni eklenenler); 5 rüya kategorisi sayfası eklendi.
 - 2026-12-02: Ana sayfa Reddit tarzı akışa çevrildi: 'Rüyanı anlat' yorumlayıcı, sekmeler, kaydet, paylaş, rüya defteri (localStorage). Menüye Soru-Cevap; 6 soru-cevap yazısı eklendi.
 - Sonraki adım: Firebase kurulursa gerçek kullanıcı soruları/cevapları ve oylama eklenecek.
+- 2026-12-02: +15 rüya (kovalanmak, aldatılmak, boşanmak, anne, baba, kardeş, hırsız, yüzük, ayna, merdiven, mezarlık, Kâbe, Kur'an okumak, üzüm, karpuz) → 73 rüya.

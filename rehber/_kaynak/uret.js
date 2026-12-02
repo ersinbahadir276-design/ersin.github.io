@@ -9,7 +9,7 @@ const BASE = 'https://ersinbahadir276-design.github.io/ersin.github.io/rehber/';
 const SITE = 'Rüya ve Burç Rehberi';
 
 const ruyalar = [
-  ...require('./ruyalar-1.js'), ...require('./ruyalar-2.js'), ...require('./ruyalar-3.js'), ...require('./ruyalar-4.js'), ...require('./ruyalar-5.js')
+  ...require('./ruyalar-1.js'), ...require('./ruyalar-2.js'), ...require('./ruyalar-3.js'), ...require('./ruyalar-4.js'), ...require('./ruyalar-5.js'), ...require('./ruyalar-6.js')
 ].map((r, i) => ({ ...r, sira: i, baslik: r.baslik || `Rüyada ${r.ad} Görmek` }))
  .sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
 
@@ -18,11 +18,11 @@ const KATEGORILER = [
   { slug: 'hayvanlar', ad: 'Hayvanlar', ozet: 'Yılan, köpek, kedi, örümcek ve diğer hayvanları rüyada görmenin anlamları.',
     ruyalar: ['yilan', 'kopek', 'kedi', 'orumcek', 'akrep', 'kurt', 'fare', 'balik', 'at', 'aslan', 'bit', 'hamambocegi', 'kus', 'tavuk', 'inek', 'koyun', 'tilki', 'ayi', 'maymun', 'kaplumbaga', 'kertenkele', 'timsah', 'ari', 'karinca', 'kelebek'] },
   { slug: 'insanlar-ve-olaylar', ad: 'İnsanlar ve Olaylar', ozet: 'Ölmüş birini görmek, evlenmek, hamilelik, kavga, düşmek ve hayattaki olaylarla ilgili rüyalar.',
-    ruyalar: ['olmus-birini', 'bebek', 'eski-sevgiliyi', 'hamile', 'dogum', 'olmek', 'cenaze', 'aglamak', 'gelinlik', 'evlenmek', 'kavga', 'kaza', 'ucmak', 'dusmek', 'okul', 'namaz'] },
+    ruyalar: ['olmus-birini', 'bebek', 'eski-sevgiliyi', 'hamile', 'dogum', 'olmek', 'cenaze', 'aglamak', 'gelinlik', 'evlenmek', 'kavga', 'kaza', 'ucmak', 'dusmek', 'okul', 'namaz', 'kovalanmak', 'aldatilmak', 'bosanmak', 'anneyi', 'babayi', 'kardes', 'hirsiz', 'kabe', 'kuran'] },
   { slug: 'doga-ve-hava', ad: 'Doğa ve Hava', ozet: 'Su, deniz, yağmur, kar, yangın ve deprem rüyalarının anlamları.',
     ruyalar: ['su', 'deniz', 'yagmur', 'kar', 'yangin', 'deprem'] },
   { slug: 'esyalar-ve-mekanlar', ad: 'Eşyalar ve Mekânlar', ozet: 'Para, altın, ev, araba, hastane ve yiyeceklerle ilgili rüyalar.',
-    ruyalar: ['para', 'altin', 'ev', 'araba', 'ayakkabi', 'hastane', 'ekmek', 'yumurta'] },
+    ruyalar: ['para', 'altin', 'ev', 'araba', 'ayakkabi', 'hastane', 'ekmek', 'yumurta', 'yuzuk', 'ayna', 'merdiven', 'mezarlik', 'uzum', 'karpuz'] },
   { slug: 'vucut-ve-saglik', ad: 'Vücut ve Sağlık', ozet: 'Diş dökülmesi, kan ve saç rüyalarının anlamları.',
     ruyalar: ['dis', 'kan', 'sac'] }
 ];
