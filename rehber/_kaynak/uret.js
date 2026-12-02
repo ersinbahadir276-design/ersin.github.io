@@ -38,6 +38,7 @@ for (const k of KATEGORILER) {
 const kategorisiz = ruyalar.filter(r => !r.kategori).map(r => r.slug);
 if (kategorisiz.length) throw new Error('Kategorisi olmayan rüyalar: ' + kategorisiz.join(', '));
 const burclar = require('./burclar.js');
+const sorular = require('./sorular.js');
 
 const ruyaMap = Object.fromEntries(ruyalar.map(r => [r.slug, r]));
 const burcMap = Object.fromEntries(burclar.map(b => [b.slug, b]));
@@ -60,9 +61,11 @@ function araKutusu() {
 const crypto = require('crypto');
 const aramaJs = 'var ARAMA = ' + JSON.stringify(ruyalar.map(r => ({ b: r.baslik, u: 'ruya/' + r.slug + '/', k: [r.ad, ...r.durumlar.map(d => d[0])].join(' | ') }))) + ';\n';
 fs.writeFileSync(path.join(ROOT, 'assets/arama.js'), aramaJs);
-const V = crypto.createHash('md5').update(aramaJs + fs.readFileSync(path.join(ROOT, 'assets/ortak.js')) + fs.readFileSync(path.join(ROOT, 'assets/style.css'))).digest('hex').slice(0, 8);
+const yorumJs = 'var YORUM = ' + JSON.stringify(ruyalar.map(r => ({ u: 'ruya/' + r.slug + '/', b: r.baslik, a: r.ad, o: r.ozet, d: r.durumlar }))) + ';\n';
+fs.writeFileSync(path.join(ROOT, 'assets/yorum.js'), yorumJs);
+const V = crypto.createHash('md5').update(aramaJs + yorumJs + fs.readFileSync(path.join(ROOT, 'assets/akis.js')) + fs.readFileSync(path.join(ROOT, 'assets/ortak.js')) + fs.readFileSync(path.join(ROOT, 'assets/style.css'))).digest('hex').slice(0, 8);
 
-function sayfa({ yol, baslik, aciklama, govde, hero = '', betik = '', kirinti = [] }) {
+function sayfa({ yol, baslik, aciklama, govde, hero = '', betik = '', kirinti = [], ekJs = [], govdeSinif = '' }) {
   const derinlik = yol ? yol.split('/').filter(Boolean).length : 0;
   const ust = '../'.repeat(derinlik);
   const url = BASE + yol;
@@ -107,11 +110,12 @@ ${burclar.map(b => `        <a href="${ust}burc/${b.slug}/">${b.ad}</a>`).join('
     </details>
     <a href="${ust}burc/uyum/">Burç Uyumu</a>
     <a href="${ust}burc/#burcum-ne">Burcum Ne?</a>
+    <a href="${ust}soru/">Soru-Cevap</a>
   </nav>
   ${araKutusu()}
 </div></header>
 ${hero}
-<main><div class="wrap">
+<main><div class="wrap${govdeSinif ? ' ' + govdeSinif : ''}">
 ${crumbs}
 ${govde}
 </div></main>
@@ -121,6 +125,7 @@ ${govde}
 </div></footer>
 <script src="${ust}assets/arama.js?v=${V}"></script>
 <script src="${ust}assets/ortak.js?v=${V}"></script>
+${ekJs.map(f => `<script src="${ust}assets/${f}?v=${V}"></script>`).join('\n')}
 ${betik ? `<script>\n${betik}\n</script>` : ''}
 </body>
 </html>
@@ -338,26 +343,93 @@ ${reklam('reklam-orta')}
 }
 
 // ------------------------------------------------------------ ANA SAYFA
-const populer = ['ruyada-yilan-gormek', 'ruyada-dis-dokulmesi', 'ruyada-olmus-birini-gormek', 'ruyada-para-gormek', 'ruyada-bebek-gormek', 'ruyada-eski-sevgiliyi-gormek'].map(s => ruyaMap[s]);
-const cokArananlar = [['yılan', 'ruyada-yilan-gormek'], ['diş dökülmesi', 'ruyada-dis-dokulmesi'], ['ölmüş birini görmek', 'ruyada-olmus-birini-gormek'], ['para', 'ruyada-para-gormek'], ['köpek', 'ruyada-kopek-gormek'], ['hamile olmak', 'ruyada-hamile-olmak'], ['altın', 'ruyada-altin-gormek'], ['eski sevgili', 'ruyada-eski-sevgiliyi-gormek']];
-const yeniler = [...ruyalar].sort((a, b) => b.sira - a.sira).slice(0, 6);
-const burcSecenek = burclar.map(b => `<option value="${b.slug}">${b.ad}</option>`).join('');
-const kisaOzet = t => { const c = t.split(/[;.]/)[0]; return c.length > 110 ? c.slice(0, 108).replace(/\s+\S*$/, '') + '…' : c + '.'; };
-yaz('index.html', sayfa({
-  yol: '', baslik: `Rüya Tabirleri ve Burç Yorumları – ${SITE}`,
-  aciklama: `${ruyalar.length} rüyanın anlamı, 12 burcun özellikleri, burç uyumu ve "burcum ne" aracı. Geleneksel ve psikolojik yorumlarıyla rüya tabirleri.`,
-  govde: `<section>
-<div class="bolum-baslik" style="margin-top:8px"><h2>Rüya kategorileri</h2><a href="ruya/">Tüm rüyalar →</a></div>
-<div class="kategoriler">
-${KATEGORILER.map(k => `  <div class="kategori">
-    <a class="k-ad" href="ruya/kategori/${k.slug}/">${k.ad}</a><small>${k.liste.length} rüya</small>
-    <ul>${k.liste.slice(0, 4).map(r => `<li><a href="ruya/${r.slug}/">${r.baslik}</a></li>`).join('')}</ul>
-    <a class="k-tumu" href="ruya/kategori/${k.slug}/">Tümünü gör →</a>
-  </div>`).join('\n')}
-</div>
-</section>
+// ------------------------------------------------------------ SORU-CEVAP
+function soruLink(ref, ust) {
+  const [tur, sl] = ref.split(':');
+  if (tur === 'soru') { const q = sorular.find(x => x.slug === sl); return q && [q.soru, `${ust}soru/${sl}/`]; }
+  if (tur === 'ruya') { const r = ruyaMap[sl]; return r && [r.baslik, `${ust}ruya/${sl}/`]; }
+  if (tur === 'burc') return sl === 'uyum' ? ['Burç uyumu hesaplama', `${ust}burc/uyum/`] : ['12 burç ve özellikleri', `${ust}burc/`];
+}
+for (const q of sorular) {
+  const yol = `soru/${q.slug}/`;
+  const ilgili = q.ilgili.map(x => soruLink(x, '../../')).filter(Boolean);
+  yaz(yol + 'index.html', sayfa({
+    yol, baslik: `${q.soru} | ${SITE}`, aciklama: q.ozet,
+    kirinti: [['Soru-Cevap', 'soru/'], [q.soru, null]],
+    govde: `<article>
+<div class="g-ust">${q.konu} · Soru-Cevap</div>
+<h1>${q.soru}</h1>
+<div class="summary"><b>Kısaca:</b> ${q.ozet}</div>
 ${reklam('reklam-ust')}
-<section class="iki-kolon">
+${q.bolumler.map(([h, m]) => `<h2>${h}</h2>\n${m}`).join('\n')}
+<p class="note">Bu yazı ${SITE} tarafından genel bilgilendirme amacıyla hazırlanmıştır. Sağlıkla ilgili bir şikâyetiniz varsa bir uzmana danışın.</p>
+</article>
+${ilgili.length ? `<h2>İlgili yazılar</h2>\n<div class="liste-ozet">${ilgili.map(([b, u]) => `<a href="${u}"><b>${b}</b></a>`).join('')}</div>` : ''}
+<h2>Diğer sorular</h2>
+<div class="liste-ozet">${sorular.filter(x => x !== q).map(x => `<a href="../${x.slug}/"><b>${x.soru}</b></a>`).join('')}</div>`
+  }));
+}
+yaz('soru/index.html', sayfa({
+  yol: 'soru/', baslik: `Rüya ve Burç Soru-Cevap | ${SITE}`,
+  aciklama: 'Rüyalar neden unutulur, her rüya bir anlam taşır mı, kâbus neden görülür, burçlar kişiliği etkiler mi? Merak edilen soruların cevapları.',
+  kirinti: [['Soru-Cevap', null]],
+  govde: `<h1>Soru-Cevap</h1>
+<p>Rüyalar ve burçlar hakkında en çok merak edilen soruları cevaplıyoruz.</p>
+<div class="liste-ozet">
+${sorular.map(q => `  <a href="${q.slug}/"><b>${q.soru}</b><span>${q.ozet}</span></a>`).join('\n')}
+</div>`
+}));
+
+// ------------------------------------------------------------ ANA SAYFA (akış)
+const kisaOzet = t => { const c = t.split(/[;.]/)[0]; return c.length > 150 ? c.slice(0, 148).replace(/\s+\S*$/, '') + '…' : c + '.'; };
+const gonderiler = [];
+const ruyaSirali = [...ruyalar].sort((a, b) => b.sira - a.sira);
+const burcSirali = [...burclar];
+const soruSirali = [...sorular];
+// Akış sırası: en yeni rüyalar; her 3 rüyada bir soru-cevap, her 4 rüyada bir burç
+ruyaSirali.forEach((r, i) => {
+  gonderiler.push({ tip: 'ruya', etiket: r.kategori.ad, etiketUrl: `ruya/kategori/${r.kategori.slug}/`, tur: 'Rüya tabiri',
+    baslik: `${r.baslik} ne anlama gelir?`, ozet: kisaOzet(r.ozet), url: `ruya/${r.slug}/`, alt: `${r.durumlar.length} farklı durumun yorumu` });
+  if (i % 3 === 1 && soruSirali.length) { const q = soruSirali.shift();
+    gonderiler.push({ tip: 'soru', etiket: q.konu, etiketUrl: 'soru/', tur: 'Soru-Cevap', baslik: q.soru, ozet: kisaOzet(q.ozet), url: `soru/${q.slug}/`, alt: `${q.bolumler.length} başlıkta cevap` }); }
+  if (i % 4 === 3 && burcSirali.length) { const b = burcSirali.shift();
+    gonderiler.push({ tip: 'burc', etiket: `${b.element} burcu`, etiketUrl: 'burc/', tur: 'Burç yorumu', baslik: `${b.ad} burcu özellikleri: aşk, kariyer ve uyum`, ozet: kisaOzet(b.ozet), url: `burc/${b.slug}/`, alt: tarih(b) }); }
+});
+const kart = g => `<article class="gonderi" data-tip="${g.tip}" data-id="${g.url}">
+  <div class="g-ust"><a href="${g.etiketUrl}">${g.etiket}</a> · ${g.tur}</div>
+  <a class="g-baslik" href="${g.url}">${g.baslik}</a>
+  <p class="g-ozet">${g.ozet}</p>
+  <div class="g-alt"><a href="${g.url}">${g.alt} · Oku</a><button type="button" class="g-kaydet" data-id="${g.url}">Kaydet</button><button type="button" class="g-paylas" data-url="${g.url}" data-baslik="${esc(g.baslik)}">Paylaş</button></div>
+</article>`;
+const burcSecenek = burclar.map(b => `<option value="${b.slug}">${b.ad}</option>`).join('');
+yaz('index.html', sayfa({
+  yol: '', baslik: `Rüya Tabirleri, Burç Yorumları ve Soru-Cevap – ${SITE}`,
+  aciklama: `Rüyanı anlat, yorumunu hemen gör. ${ruyalar.length} rüyanın anlamı, 12 burcun özellikleri, burç uyumu ve merak edilen soruların cevapları.`,
+  govdeSinif: 'akis-sayfa', ekJs: ['yorum.js', 'akis.js'],
+  govde: `<div class="akis-duzen">
+<div class="akis">
+  <div class="card olustur">
+    <label for="anlat"><b>Rüyanı anlat, yorumunu hemen gör</b></label>
+    <textarea id="anlat" rows="3" maxlength="1000" placeholder="Örn: Rüyamda siyah bir köpek beni kovalıyordu, sonra denize düştüm…"></textarea>
+    <div class="o-alt"><small>Yazdıkların hiçbir yere gönderilmez, sadece senin cihazında kalır.</small><button type="button" id="yorumla" class="dugme-kucuk">Yorumla</button></div>
+    <div id="yorumSonuc" hidden></div>
+  </div>
+  <div class="sekmeler" role="tablist">
+    <button type="button" class="on" data-sekme="tumu">Tümü</button>
+    <button type="button" data-sekme="ruya">Rüyalar</button>
+    <button type="button" data-sekme="burc">Burçlar</button>
+    <button type="button" data-sekme="soru">Soru-Cevap</button>
+    <button type="button" data-sekme="kayitli">Kaydettiklerim</button>
+    <button type="button" data-sekme="defter">Rüya defterim</button>
+  </div>
+  <div id="gonderiler">
+${gonderiler.map(kart).join('\n')}
+  </div>
+  <p class="bos-mesaj" id="akisBos" hidden></p>
+  <div id="defter" hidden></div>
+  <button type="button" class="dugme-cerceve" id="dahaFazla">Daha fazla göster</button>
+</div>
+<aside class="yan">
   ${burcumNe}
   <div class="card ui">
     <h2 style="margin-top:0">Burç uyumu</h2>
@@ -367,33 +439,17 @@ ${reklam('reklam-ust')}
       <div style="grid-column:1/-1"><button class="dugme" type="submit">Uyumu gör</button></div>
     </form>
   </div>
-</section>
-<section>
-<div class="bolum-baslik"><h2>Burç yorumları</h2><a href="burc/">Tüm burçlar →</a></div>
-<div class="burc-izgara">
-${burclar.map(b => `  <a href="burc/${b.slug}/"><b>${b.ad}</b><small>${tarih(b)}</small><small>${b.element} burcu</small></a>`).join('\n')}
-</div>
-</section>
-<section class="iki-kolon">
-  <div>
-    <div class="bolum-baslik"><h2>Çok merak edilenler</h2></div>
-    <div class="liste-ozet">
-${populer.map(r => `      <a href="ruya/${r.slug}/"><b>${r.baslik}</b><span>${kisaOzet(r.ozet)}</span></a>`).join('\n')}
-    </div>
+  <div class="card">
+    <h2 style="margin-top:0">Rüya kategorileri</h2>
+    <ul class="yan-liste">${KATEGORILER.map(k => `<li><a href="ruya/kategori/${k.slug}/">${k.ad}</a><span>${k.liste.length}</span></li>`).join('')}</ul>
   </div>
-  <div>
-    <div class="bolum-baslik"><h2>Yeni eklenenler</h2></div>
-    <div class="liste-ozet">
-${yeniler.map(r => `      <a href="ruya/${r.slug}/"><b>${r.baslik}</b><span>${kisaOzet(r.ozet)}</span></a>`).join('\n')}
-    </div>
+  <div class="card">
+    <h2 style="margin-top:0">Burçlar</h2>
+    <div class="yan-burc">${burclar.map(b => `<a href="burc/${b.slug}/">${b.ad}</a>`).join('')}</div>
   </div>
-</section>
-${reklam('reklam-orta')}
-<section class="bilgi">
-<h2>Rüyalar ve burçlar hakkında</h2>
-<p>Rüya tabirleri, rüyada görülen sembollerin anlamını yorumlama geleneğidir. Sitemizdeki her tabir, Türk-İslam kültüründe yaygın kabul gören geleneksel yorumları ve modern psikolojinin rüyalara bakışını birlikte sunar. Burç yorumları ise geleneksel astrolojideki element, nitelik ve gezegen bilgilerine dayanır.</p>
-<p>Bu yorumlar inanç ve kültürel birikime dayanır; kesin bilgi ya da kehanet değildir.</p>
-</section>`,
+  ${reklam('reklam-yan')}
+</aside>
+</div>`,
   betik: `var KOK = '';\n${burcumNeJs}`
 }));
 
@@ -421,7 +477,7 @@ yaz('gizlilik/index.html', sayfa({
 
 // ------------------------------------------------------------ SITEMAP
 const bugun = new Date().toISOString().slice(0, 10);
-const urller = ['', 'ruya/', ...KATEGORILER.map(k => `ruya/kategori/${k.slug}/`), ...ruyalar.map(r => `ruya/${r.slug}/`), 'burc/', 'burc/uyum/', ...burclar.map(b => `burc/${b.slug}/`), 'hakkinda/', 'gizlilik/'];
+const urller = ['', 'ruya/', ...KATEGORILER.map(k => `ruya/kategori/${k.slug}/`), ...ruyalar.map(r => `ruya/${r.slug}/`), 'burc/', 'burc/uyum/', 'soru/', ...sorular.map(q => `soru/${q.slug}/`), ...burclar.map(b => `burc/${b.slug}/`), 'hakkinda/', 'gizlilik/'];
 yaz('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urller.map(u => `  <url><loc>${BASE}${u}</loc><lastmod>${bugun}</lastmod></url>`).join('\n')}

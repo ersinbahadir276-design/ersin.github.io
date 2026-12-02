@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Rüya Tabirleri ve Burç Yorumları – Rüya ve Burç Rehberi</title>
-<meta name="description" content="58 rüyanın anlamı, 12 burcun özellikleri, burç uyumu ve &quot;burcum ne&quot; aracı. Geleneksel ve psikolojik yorumlarıyla rüya tabirleri.">
+<title>Rüya Tabirleri, Burç Yorumları ve Soru-Cevap – Rüya ve Burç Rehberi</title>
+<meta name="description" content="Rüyanı anlat, yorumunu hemen gör. 58 rüyanın anlamı, 12 burcun özellikleri, burç uyumu ve merak edilen soruların cevapları.">
 <link rel="canonical" href="https://ersinbahadir276-design.github.io/ersin.github.io/rehber/">
-<meta property="og:title" content="Rüya Tabirleri ve Burç Yorumları – Rüya ve Burç Rehberi">
-<meta property="og:description" content="58 rüyanın anlamı, 12 burcun özellikleri, burç uyumu ve &quot;burcum ne&quot; aracı. Geleneksel ve psikolojik yorumlarıyla rüya tabirleri.">
+<meta property="og:title" content="Rüya Tabirleri, Burç Yorumları ve Soru-Cevap – Rüya ve Burç Rehberi">
+<meta property="og:description" content="Rüyanı anlat, yorumunu hemen gör. 58 rüyanın anlamı, 12 burcun özellikleri, burç uyumu ve merak edilen soruların cevapları.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://ersinbahadir276-design.github.io/ersin.github.io/rehber/">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:site_name" content="Rüya ve Burç Rehberi">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌙</text></svg>">
-<link rel="stylesheet" href="assets/style.css?v=a4288559">
+<link rel="stylesheet" href="assets/style.css?v=ef72ffac">
 
 <!-- REKLAM: Google AdSense onaylanınca verilen <script async src="https://pagead2.googlesyndication.com/..."> kodunu buraya yapıştırın. -->
 </head>
@@ -43,6 +43,7 @@
     </details>
     <a href="burc/uyum/">Burç Uyumu</a>
     <a href="burc/#burcum-ne">Burcum Ne?</a>
+    <a href="soru/">Soru-Cevap</a>
   </nav>
   <form class="ara" role="search" action="javascript:void(0)" data-ara>
   <div class="ara-satir"><input type="search" name="q" placeholder="Rüyanda ne gördün?" autocomplete="off" enterkeyhint="search" aria-label="Rüya ara"><button type="submit">Ara</button></div>
@@ -50,41 +51,487 @@
 </form>
 </div></header>
 
-<main><div class="wrap">
+<main><div class="wrap akis-sayfa">
 
-<section>
-<div class="bolum-baslik" style="margin-top:8px"><h2>Rüya kategorileri</h2><a href="ruya/">Tüm rüyalar →</a></div>
-<div class="kategoriler">
-  <div class="kategori">
-    <a class="k-ad" href="ruya/kategori/hayvanlar/">Hayvanlar</a><small>25 rüya</small>
-    <ul><li><a href="ruya/ruyada-akrep-gormek/">Rüyada Akrep Görmek</a></li><li><a href="ruya/ruyada-ari-gormek/">Rüyada Arı Görmek</a></li><li><a href="ruya/ruyada-aslan-gormek/">Rüyada Aslan Görmek</a></li><li><a href="ruya/ruyada-at-gormek/">Rüyada At Görmek</a></li></ul>
-    <a class="k-tumu" href="ruya/kategori/hayvanlar/">Tümünü gör →</a>
+<div class="akis-duzen">
+<div class="akis">
+  <div class="card olustur">
+    <label for="anlat"><b>Rüyanı anlat, yorumunu hemen gör</b></label>
+    <textarea id="anlat" rows="3" maxlength="1000" placeholder="Örn: Rüyamda siyah bir köpek beni kovalıyordu, sonra denize düştüm…"></textarea>
+    <div class="o-alt"><small>Yazdıkların hiçbir yere gönderilmez, sadece senin cihazında kalır.</small><button type="button" id="yorumla" class="dugme-kucuk">Yorumla</button></div>
+    <div id="yorumSonuc" hidden></div>
   </div>
-  <div class="kategori">
-    <a class="k-ad" href="ruya/kategori/insanlar-ve-olaylar/">İnsanlar ve Olaylar</a><small>16 rüya</small>
-    <ul><li><a href="ruya/ruyada-aglamak/">Rüyada Ağlamak</a></li><li><a href="ruya/ruyada-bebek-gormek/">Rüyada Bebek Görmek</a></li><li><a href="ruya/ruyada-cenaze-gormek/">Rüyada Cenaze Görmek</a></li><li><a href="ruya/ruyada-dogum-yapmak/">Rüyada Doğum Yapmak</a></li></ul>
-    <a class="k-tumu" href="ruya/kategori/insanlar-ve-olaylar/">Tümünü gör →</a>
+  <div class="sekmeler" role="tablist">
+    <button type="button" class="on" data-sekme="tumu">Tümü</button>
+    <button type="button" data-sekme="ruya">Rüyalar</button>
+    <button type="button" data-sekme="burc">Burçlar</button>
+    <button type="button" data-sekme="soru">Soru-Cevap</button>
+    <button type="button" data-sekme="kayitli">Kaydettiklerim</button>
+    <button type="button" data-sekme="defter">Rüya defterim</button>
   </div>
-  <div class="kategori">
-    <a class="k-ad" href="ruya/kategori/doga-ve-hava/">Doğa ve Hava</a><small>6 rüya</small>
-    <ul><li><a href="ruya/ruyada-deniz-gormek/">Rüyada Deniz Görmek</a></li><li><a href="ruya/ruyada-deprem-olmasi/">Rüyada Deprem Olması</a></li><li><a href="ruya/ruyada-kar-yagmasi/">Rüyada Kar Yağması</a></li><li><a href="ruya/ruyada-su-gormek/">Rüyada Su Görmek</a></li></ul>
-    <a class="k-tumu" href="ruya/kategori/doga-ve-hava/">Tümünü gör →</a>
+  <div id="gonderiler">
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-kelebek-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/hayvanlar/">Hayvanlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-kelebek-gormek/">Rüyada Kelebek Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada kelebek görmek günümüz yorumlarında değişim, yenilenme, güzel haber ve özgürlük olarak yorumlanır.</p>
+  <div class="g-alt"><a href="ruya/ruyada-kelebek-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-kelebek-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-kelebek-gormek/" data-baslik="Rüyada Kelebek Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-karinca-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/hayvanlar/">Hayvanlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-karinca-gormek/">Rüyada Karınca Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada karınca görmek geleneksel tabirlerde kalabalık bir aile, rızık, çalışkanlık ve bereket olarak yorumlanır.</p>
+  <div class="g-alt"><a href="ruya/ruyada-karinca-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-karinca-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-karinca-gormek/" data-baslik="Rüyada Karınca Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="soru" data-id="soru/ruyalar-neden-unutulur/">
+  <div class="g-ust"><a href="soru/">Rüya</a> · Soru-Cevap</div>
+  <a class="g-baslik" href="soru/ruyalar-neden-unutulur/">Rüyalar neden unutulur? Gördüğüm rüyayı nasıl hatırlarım?</a>
+  <p class="g-ozet">Uyandıktan birkaç dakika içinde rüyaların büyük kısmı unutulur.</p>
+  <div class="g-alt"><a href="soru/ruyalar-neden-unutulur/">3 başlıkta cevap · Oku</a><button type="button" class="g-kaydet" data-id="soru/ruyalar-neden-unutulur/">Kaydet</button><button type="button" class="g-paylas" data-url="soru/ruyalar-neden-unutulur/" data-baslik="Rüyalar neden unutulur? Gördüğüm rüyayı nasıl hatırlarım?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-ari-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/hayvanlar/">Hayvanlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-ari-gormek/">Rüyada Arı Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada arı görmek geleneksel tabirlerde helal kazanç, çalışkanlık, bereket ve faydalı insanlarla yorumlanır.</p>
+  <div class="g-alt"><a href="ruya/ruyada-ari-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-ari-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-ari-gormek/" data-baslik="Rüyada Arı Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-timsah-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/hayvanlar/">Hayvanlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-timsah-gormek/">Rüyada Timsah Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada timsah görmek geleneksel tabirlerde güçlü, acımasız ve tehlikeli bir düşmana yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-timsah-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-timsah-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-timsah-gormek/" data-baslik="Rüyada Timsah Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="burc" data-id="burc/koc-burcu/">
+  <div class="g-ust"><a href="burc/">Ateş burcu</a> · Burç yorumu</div>
+  <a class="g-baslik" href="burc/koc-burcu/">Koç burcu özellikleri: aşk, kariyer ve uyum</a>
+  <p class="g-ozet">Koç burcu.</p>
+  <div class="g-alt"><a href="burc/koc-burcu/">21 Mart – 20 Nisan · Oku</a><button type="button" class="g-kaydet" data-id="burc/koc-burcu/">Kaydet</button><button type="button" class="g-paylas" data-url="burc/koc-burcu/" data-baslik="Koç burcu özellikleri: aşk, kariyer ve uyum">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-kertenkele-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/hayvanlar/">Hayvanlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-kertenkele-gormek/">Rüyada Kertenkele Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada kertenkele görmek geleneksel tabirlerde zayıf ama sinsi bir düşmana ya da dedikoduya yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-kertenkele-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-kertenkele-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-kertenkele-gormek/" data-baslik="Rüyada Kertenkele Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="soru" data-id="soru/her-ruya-bir-anlam-tasir-mi/">
+  <div class="g-ust"><a href="soru/">Rüya</a> · Soru-Cevap</div>
+  <a class="g-baslik" href="soru/her-ruya-bir-anlam-tasir-mi/">Her rüya bir anlam taşır mı?</a>
+  <p class="g-ozet">İslami gelenekte rüyalar üç türe ayrılır ve bunlardan yalnızca biri anlam taşıyan "sadık rüya" kabul edilir.</p>
+  <div class="g-alt"><a href="soru/her-ruya-bir-anlam-tasir-mi/">3 başlıkta cevap · Oku</a><button type="button" class="g-kaydet" data-id="soru/her-ruya-bir-anlam-tasir-mi/">Kaydet</button><button type="button" class="g-paylas" data-url="soru/her-ruya-bir-anlam-tasir-mi/" data-baslik="Her rüya bir anlam taşır mı?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-kaplumbaga-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/hayvanlar/">Hayvanlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-kaplumbaga-gormek/">Rüyada Kaplumbağa Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada kaplumbağa görmek geleneksel tabirlerde ilim, sabır ve uzun ömür olarak yorumlanır.</p>
+  <div class="g-alt"><a href="ruya/ruyada-kaplumbaga-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-kaplumbaga-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-kaplumbaga-gormek/" data-baslik="Rüyada Kaplumbağa Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-maymun-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/hayvanlar/">Hayvanlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-maymun-gormek/">Rüyada Maymun Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada maymun görmek geleneksel tabirlerde hilekâr, taklitçi ve güvenilmez bir kişiye yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-maymun-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-maymun-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-maymun-gormek/" data-baslik="Rüyada Maymun Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-ayi-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/hayvanlar/">Hayvanlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-ayi-gormek/">Rüyada Ayı Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada ayı görmek geleneksel tabirlerde güçlü ama kaba ve düşüncesiz bir düşmana yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-ayi-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-ayi-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-ayi-gormek/" data-baslik="Rüyada Ayı Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="soru" data-id="soru/ayni-ruyayi-tekrar-gormek/">
+  <div class="g-ust"><a href="soru/">Rüya</a> · Soru-Cevap</div>
+  <a class="g-baslik" href="soru/ayni-ruyayi-tekrar-gormek/">Aynı rüyayı tekrar tekrar görmek ne anlama gelir?</a>
+  <p class="g-ozet">Tekrarlayan rüyalar çoğunlukla çözülmemiş bir kaygının, stresin ya da yaşanmış zor bir olayın işaretidir.</p>
+  <div class="g-alt"><a href="soru/ayni-ruyayi-tekrar-gormek/">3 başlıkta cevap · Oku</a><button type="button" class="g-kaydet" data-id="soru/ayni-ruyayi-tekrar-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="soru/ayni-ruyayi-tekrar-gormek/" data-baslik="Aynı rüyayı tekrar tekrar görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="burc" data-id="burc/boga-burcu/">
+  <div class="g-ust"><a href="burc/">Toprak burcu</a> · Burç yorumu</div>
+  <a class="g-baslik" href="burc/boga-burcu/">Boğa burcu özellikleri: aşk, kariyer ve uyum</a>
+  <p class="g-ozet">Boğa burcu.</p>
+  <div class="g-alt"><a href="burc/boga-burcu/">21 Nisan – 21 Mayıs · Oku</a><button type="button" class="g-kaydet" data-id="burc/boga-burcu/">Kaydet</button><button type="button" class="g-paylas" data-url="burc/boga-burcu/" data-baslik="Boğa burcu özellikleri: aşk, kariyer ve uyum">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-tilki-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/hayvanlar/">Hayvanlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-tilki-gormek/">Rüyada Tilki Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada tilki görmek geleneksel tabirlerde hileci, kurnaz ve yalancı bir kişiye yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-tilki-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-tilki-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-tilki-gormek/" data-baslik="Rüyada Tilki Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-koyun-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/hayvanlar/">Hayvanlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-koyun-gormek/">Rüyada Koyun Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada koyun görmek geleneksel tabirlerde bolluk, helal kazanç ve itaatkâr, iyi niyetli insanlar olarak yorumlanır.</p>
+  <div class="g-alt"><a href="ruya/ruyada-koyun-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-koyun-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-koyun-gormek/" data-baslik="Rüyada Koyun Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-okul-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/insanlar-ve-olaylar/">İnsanlar ve Olaylar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-okul-gormek/">Rüyada Okul Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada okul görmek öğrenme, sınanma ve geçmişle ilgili duygulara yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-okul-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-okul-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-okul-gormek/" data-baslik="Rüyada Okul Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="soru" data-id="soru/kabus-neden-gorulur/">
+  <div class="g-ust"><a href="soru/">Rüya</a> · Soru-Cevap</div>
+  <a class="g-baslik" href="soru/kabus-neden-gorulur/">Kâbus neden görülür? Kâbus görünce ne yapmalı?</a>
+  <p class="g-ozet">Kâbuslar çoğunlukla stres, kaygı, uykusuzluk, bazı ilaçlar ve yaşanmış travmalarla ilişkilidir.</p>
+  <div class="g-alt"><a href="soru/kabus-neden-gorulur/">3 başlıkta cevap · Oku</a><button type="button" class="g-kaydet" data-id="soru/kabus-neden-gorulur/">Kaydet</button><button type="button" class="g-paylas" data-url="soru/kabus-neden-gorulur/" data-baslik="Kâbus neden görülür? Kâbus görünce ne yapmalı?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-hastane-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/esyalar-ve-mekanlar/">Eşyalar ve Mekânlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-hastane-gormek/">Rüyada Hastane Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada hastane görmek geleneksel olarak şifaya, bir sıkıntının çözülmesine ve yardım almaya yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-hastane-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-hastane-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-hastane-gormek/" data-baslik="Rüyada Hastane Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="burc" data-id="burc/ikizler-burcu/">
+  <div class="g-ust"><a href="burc/">Hava burcu</a> · Burç yorumu</div>
+  <a class="g-baslik" href="burc/ikizler-burcu/">İkizler burcu özellikleri: aşk, kariyer ve uyum</a>
+  <p class="g-ozet">İkizler burcu.</p>
+  <div class="g-alt"><a href="burc/ikizler-burcu/">22 Mayıs – 22 Haziran · Oku</a><button type="button" class="g-kaydet" data-id="burc/ikizler-burcu/">Kaydet</button><button type="button" class="g-paylas" data-url="burc/ikizler-burcu/" data-baslik="İkizler burcu özellikleri: aşk, kariyer ve uyum">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-inek-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/hayvanlar/">Hayvanlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-inek-gormek/">Rüyada İnek Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada inek görmek geleneksel tabirlerde bolluk, bereket ve verimli yıllar olarak yorumlanır.</p>
+  <div class="g-alt"><a href="ruya/ruyada-inek-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-inek-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-inek-gormek/" data-baslik="Rüyada İnek Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-ekmek-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/esyalar-ve-mekanlar/">Eşyalar ve Mekânlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-ekmek-gormek/">Rüyada Ekmek Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada ekmek görmek geleneksel tabirlerde helal rızık, bereket ve geçim olarak yorumlanır.</p>
+  <div class="g-alt"><a href="ruya/ruyada-ekmek-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-ekmek-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-ekmek-gormek/" data-baslik="Rüyada Ekmek Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="soru" data-id="soru/burclar-kisiligi-etkiler-mi/">
+  <div class="g-ust"><a href="soru/">Burç</a> · Soru-Cevap</div>
+  <a class="g-baslik" href="soru/burclar-kisiligi-etkiler-mi/">Burçlar gerçekten kişiliği etkiler mi?</a>
+  <p class="g-ozet">Astroloji, bilimsel araştırmalarda kişiliği ya da geleceği öngörme konusunda kanıtlanmış bir yöntem değildir.</p>
+  <div class="g-alt"><a href="soru/burclar-kisiligi-etkiler-mi/">3 başlıkta cevap · Oku</a><button type="button" class="g-kaydet" data-id="soru/burclar-kisiligi-etkiler-mi/">Kaydet</button><button type="button" class="g-paylas" data-url="soru/burclar-kisiligi-etkiler-mi/" data-baslik="Burçlar gerçekten kişiliği etkiler mi?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-yumurta-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/esyalar-ve-mekanlar/">Eşyalar ve Mekânlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-yumurta-gormek/">Rüyada Yumurta Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada yumurta görmek geleneksel tabirlerde mal, birikim ve evlat olarak yorumlanır.</p>
+  <div class="g-alt"><a href="ruya/ruyada-yumurta-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-yumurta-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-yumurta-gormek/" data-baslik="Rüyada Yumurta Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-tavuk-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/hayvanlar/">Hayvanlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-tavuk-gormek/">Rüyada Tavuk Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada tavuk görmek geleneksel olarak ev içi bereket, kadın ve aile, kolay kazanç ve faydalı işlerle ilişkilendirilir.</p>
+  <div class="g-alt"><a href="ruya/ruyada-tavuk-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-tavuk-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-tavuk-gormek/" data-baslik="Rüyada Tavuk Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="burc" data-id="burc/yengec-burcu/">
+  <div class="g-ust"><a href="burc/">Su burcu</a> · Burç yorumu</div>
+  <a class="g-baslik" href="burc/yengec-burcu/">Yengeç burcu özellikleri: aşk, kariyer ve uyum</a>
+  <p class="g-ozet">Yengeç burcu.</p>
+  <div class="g-alt"><a href="burc/yengec-burcu/">23 Haziran – 22 Temmuz · Oku</a><button type="button" class="g-kaydet" data-id="burc/yengec-burcu/">Kaydet</button><button type="button" class="g-paylas" data-url="burc/yengec-burcu/" data-baslik="Yengeç burcu özellikleri: aşk, kariyer ve uyum">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-kus-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/hayvanlar/">Hayvanlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-kus-gormek/">Rüyada Kuş Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada kuş görmek geleneksel tabirlerde haber, müjde, makam ve özgürlük olarak yorumlanır.</p>
+  <div class="g-alt"><a href="ruya/ruyada-kus-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-kus-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-kus-gormek/" data-baslik="Rüyada Kuş Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="soru" data-id="soru/hangi-burclar-anlasir/">
+  <div class="g-ust"><a href="soru/">Burç</a> · Soru-Cevap</div>
+  <a class="g-baslik" href="soru/hangi-burclar-anlasir/">Hangi burçlar birbiriyle daha iyi anlaşır?</a>
+  <p class="g-ozet">Geleneksel astrolojiye göre aynı elementten burçlar (ör.</p>
+  <div class="g-alt"><a href="soru/hangi-burclar-anlasir/">3 başlıkta cevap · Oku</a><button type="button" class="g-kaydet" data-id="soru/hangi-burclar-anlasir/">Kaydet</button><button type="button" class="g-paylas" data-url="soru/hangi-burclar-anlasir/" data-baslik="Hangi burçlar birbiriyle daha iyi anlaşır?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-kavga-etmek/">
+  <div class="g-ust"><a href="ruya/kategori/insanlar-ve-olaylar/">İnsanlar ve Olaylar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-kavga-etmek/">Rüyada Kavga Etmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada kavga etmek geleneksel tabirlerde çoğunlukla tersine yorulur: kavga edilen kişiyle aradaki sevginin ve yakınlığın artması ya da bir…</p>
+  <div class="g-alt"><a href="ruya/ruyada-kavga-etmek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-kavga-etmek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-kavga-etmek/" data-baslik="Rüyada Kavga Etmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-evlenmek/">
+  <div class="g-ust"><a href="ruya/kategori/insanlar-ve-olaylar/">İnsanlar ve Olaylar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-evlenmek/">Rüyada Evlenmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada evlenmek bekârlar için kısmet ve yeni bir hayat, evliler için ise yeni bir sorumluluk, iş ya da ilişkinin tazelenmesi olarak yorumlanır.</p>
+  <div class="g-alt"><a href="ruya/ruyada-evlenmek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-evlenmek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-evlenmek/" data-baslik="Rüyada Evlenmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-kar-yagmasi/">
+  <div class="g-ust"><a href="ruya/kategori/doga-ve-hava/">Doğa ve Hava</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-kar-yagmasi/">Rüyada Kar Yağması ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada mevsiminde ve zararsız yağan kar geleneksel tabirlerde bereket, huzur ve dertlerin geçmesine yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-kar-yagmasi/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-kar-yagmasi/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-kar-yagmasi/" data-baslik="Rüyada Kar Yağması ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="burc" data-id="burc/aslan-burcu/">
+  <div class="g-ust"><a href="burc/">Ateş burcu</a> · Burç yorumu</div>
+  <a class="g-baslik" href="burc/aslan-burcu/">Aslan burcu özellikleri: aşk, kariyer ve uyum</a>
+  <p class="g-ozet">Aslan burcu.</p>
+  <div class="g-alt"><a href="burc/aslan-burcu/">23 Temmuz – 22 Ağustos · Oku</a><button type="button" class="g-kaydet" data-id="burc/aslan-burcu/">Kaydet</button><button type="button" class="g-paylas" data-url="burc/aslan-burcu/" data-baslik="Aslan burcu özellikleri: aşk, kariyer ve uyum">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-hamambocegi-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/hayvanlar/">Hayvanlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-hamambocegi-gormek/">Rüyada Hamamböceği Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada hamamböceği görmek geleneksel olarak kıskanç ve kötü niyetli kişilere, evde huzursuzluğa ya da sağlıkla ilgili bir uyarıya yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-hamambocegi-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-hamambocegi-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-hamambocegi-gormek/" data-baslik="Rüyada Hamamböceği Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-bit-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/hayvanlar/">Hayvanlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-bit-gormek/">Rüyada Bit Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada bit görmek geleneksel tabirlerde çoğunlukla ev halkı, çoluk çocuk ve geçim derdiyle ilişkilendirilir.</p>
+  <div class="g-alt"><a href="ruya/ruyada-bit-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-bit-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-bit-gormek/" data-baslik="Rüyada Bit Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-kaza-gecirmek/">
+  <div class="g-ust"><a href="ruya/kategori/insanlar-ve-olaylar/">İnsanlar ve Olaylar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-kaza-gecirmek/">Rüyada Kaza Geçirmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada kaza geçirmek geleneksel olarak ani bir değişikliğe ya da dikkatsizliğe karşı uyarıya yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-kaza-gecirmek/">4 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-kaza-gecirmek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-kaza-gecirmek/" data-baslik="Rüyada Kaza Geçirmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-eski-sevgiliyi-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/insanlar-ve-olaylar/">İnsanlar ve Olaylar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-eski-sevgiliyi-gormek/">Rüyada Eski Sevgiliyi Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada eski sevgiliyi görmek çoğunlukla geçmişle ilgili kapanmamış duyguların ya da bugünkü bir durumun geçmişe benzemesinin yansımasıdır.</p>
+  <div class="g-alt"><a href="ruya/ruyada-eski-sevgiliyi-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-eski-sevgiliyi-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-eski-sevgiliyi-gormek/" data-baslik="Rüyada Eski Sevgiliyi Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="burc" data-id="burc/basak-burcu/">
+  <div class="g-ust"><a href="burc/">Toprak burcu</a> · Burç yorumu</div>
+  <a class="g-baslik" href="burc/basak-burcu/">Başak burcu özellikleri: aşk, kariyer ve uyum</a>
+  <p class="g-ozet">Başak burcu.</p>
+  <div class="g-alt"><a href="burc/basak-burcu/">23 Ağustos – 22 Eylül · Oku</a><button type="button" class="g-kaydet" data-id="burc/basak-burcu/">Kaydet</button><button type="button" class="g-paylas" data-url="burc/basak-burcu/" data-baslik="Başak burcu özellikleri: aşk, kariyer ve uyum">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-deprem-olmasi/">
+  <div class="g-ust"><a href="ruya/kategori/doga-ve-hava/">Doğa ve Hava</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-deprem-olmasi/">Rüyada Deprem Olması ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada deprem görmek geleneksel olarak ani değişiklikler, korku ve toplumsal sıkıntılara yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-deprem-olmasi/">4 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-deprem-olmasi/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-deprem-olmasi/" data-baslik="Rüyada Deprem Olması ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-namaz-kilmak/">
+  <div class="g-ust"><a href="ruya/kategori/insanlar-ve-olaylar/">İnsanlar ve Olaylar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-namaz-kilmak/">Rüyada Namaz Kılmak ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada namaz kılmak geleneksel tabirlerde en hayırlı rüyalardandır.</p>
+  <div class="g-alt"><a href="ruya/ruyada-namaz-kilmak/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-namaz-kilmak/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-namaz-kilmak/" data-baslik="Rüyada Namaz Kılmak ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-ayakkabi-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/esyalar-ve-mekanlar/">Eşyalar ve Mekânlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-ayakkabi-gormek/">Rüyada Ayakkabı Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada ayakkabı görmek geleneksel olarak eş, yolculuk ve hayattaki yönle ilişkilendirilir.</p>
+  <div class="g-alt"><a href="ruya/ruyada-ayakkabi-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-ayakkabi-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-ayakkabi-gormek/" data-baslik="Rüyada Ayakkabı Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-aslan-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/hayvanlar/">Hayvanlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-aslan-gormek/">Rüyada Aslan Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada aslan görmek geleneksel tabirlerde güçlü, otoriter ve zalim olabilecek bir yöneticiye yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-aslan-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-aslan-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-aslan-gormek/" data-baslik="Rüyada Aslan Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="burc" data-id="burc/terazi-burcu/">
+  <div class="g-ust"><a href="burc/">Hava burcu</a> · Burç yorumu</div>
+  <a class="g-baslik" href="burc/terazi-burcu/">Terazi burcu özellikleri: aşk, kariyer ve uyum</a>
+  <p class="g-ozet">Terazi burcu.</p>
+  <div class="g-alt"><a href="burc/terazi-burcu/">23 Eylül – 22 Ekim · Oku</a><button type="button" class="g-kaydet" data-id="burc/terazi-burcu/">Kaydet</button><button type="button" class="g-paylas" data-url="burc/terazi-burcu/" data-baslik="Terazi burcu özellikleri: aşk, kariyer ve uyum">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-at-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/hayvanlar/">Hayvanlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-at-gormek/">Rüyada At Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada at görmek geleneksel olarak izzet, şeref, güç ve makam olarak yorumlanır.</p>
+  <div class="g-alt"><a href="ruya/ruyada-at-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-at-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-at-gormek/" data-baslik="Rüyada At Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-yangin-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/doga-ve-hava/">Doğa ve Hava</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-yangin-gormek/">Rüyada Yangın Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada yangın görmek geleneksel tabirlerde fitne, tartışma ve ani olaylara yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-yangin-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-yangin-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-yangin-gormek/" data-baslik="Rüyada Yangın Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-dusmek/">
+  <div class="g-ust"><a href="ruya/kategori/insanlar-ve-olaylar/">İnsanlar ve Olaylar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-dusmek/">Rüyada Düşmek (Yüksekten Düşmek) ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada yüksekten düşmek geleneksel olarak makam ya da durum kaybına, psikolojide ise güvensizlik ve kontrol kaybı hissine yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-dusmek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-dusmek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-dusmek/" data-baslik="Rüyada Düşmek (Yüksekten Düşmek) ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-ucmak/">
+  <div class="g-ust"><a href="ruya/kategori/insanlar-ve-olaylar/">İnsanlar ve Olaylar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-ucmak/">Rüyada Uçmak ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada uçmak geleneksel tabirlerde yolculuk, yükselme ve isteklerin gerçekleşmesine yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-ucmak/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-ucmak/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-ucmak/" data-baslik="Rüyada Uçmak ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="burc" data-id="burc/akrep-burcu/">
+  <div class="g-ust"><a href="burc/">Su burcu</a> · Burç yorumu</div>
+  <a class="g-baslik" href="burc/akrep-burcu/">Akrep burcu özellikleri: aşk, kariyer ve uyum</a>
+  <p class="g-ozet">Akrep burcu.</p>
+  <div class="g-alt"><a href="burc/akrep-burcu/">23 Ekim – 21 Kasım · Oku</a><button type="button" class="g-kaydet" data-id="burc/akrep-burcu/">Kaydet</button><button type="button" class="g-paylas" data-url="burc/akrep-burcu/" data-baslik="Akrep burcu özellikleri: aşk, kariyer ve uyum">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-balik-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/hayvanlar/">Hayvanlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-balik-gormek/">Rüyada Balık Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada balık görmek geleneksel olarak helal rızık, kazanç ve bereket olarak yorumlanır.</p>
+  <div class="g-alt"><a href="ruya/ruyada-balik-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-balik-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-balik-gormek/" data-baslik="Rüyada Balık Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-yagmur-yagmasi/">
+  <div class="g-ust"><a href="ruya/kategori/doga-ve-hava/">Doğa ve Hava</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-yagmur-yagmasi/">Rüyada Yağmur Yağması ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada yağmur yağması geleneksel tabirlerde rahmet, bereket ve sıkıntıların temizlenmesine yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-yagmur-yagmasi/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-yagmur-yagmasi/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-yagmur-yagmasi/" data-baslik="Rüyada Yağmur Yağması ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-gelinlik-giymek/">
+  <div class="g-ust"><a href="ruya/kategori/insanlar-ve-olaylar/">İnsanlar ve Olaylar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-gelinlik-giymek/">Rüyada Gelinlik Giymek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada gelinlik giymek bekârlar için kısmet ve evlilik, evliler için ise mutluluk ve yeni bir başlangıç olarak yorumlanır.</p>
+  <div class="g-alt"><a href="ruya/ruyada-gelinlik-giymek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-gelinlik-giymek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-gelinlik-giymek/" data-baslik="Rüyada Gelinlik Giymek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-araba-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/esyalar-ve-mekanlar/">Eşyalar ve Mekânlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-araba-gormek/">Rüyada Araba Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada araba görmek hayattaki yönü, hızı ve kontrolü temsil eder.</p>
+  <div class="g-alt"><a href="ruya/ruyada-araba-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-araba-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-araba-gormek/" data-baslik="Rüyada Araba Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="burc" data-id="burc/yay-burcu/">
+  <div class="g-ust"><a href="burc/">Ateş burcu</a> · Burç yorumu</div>
+  <a class="g-baslik" href="burc/yay-burcu/">Yay burcu özellikleri: aşk, kariyer ve uyum</a>
+  <p class="g-ozet">Yay burcu.</p>
+  <div class="g-alt"><a href="burc/yay-burcu/">22 Kasım – 21 Aralık · Oku</a><button type="button" class="g-kaydet" data-id="burc/yay-burcu/">Kaydet</button><button type="button" class="g-paylas" data-url="burc/yay-burcu/" data-baslik="Yay burcu özellikleri: aşk, kariyer ve uyum">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-ev-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/esyalar-ve-mekanlar/">Eşyalar ve Mekânlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-ev-gormek/">Rüyada Ev Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada ev görmek kişinin kendisine, ailesine ve iç dünyasına yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-ev-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-ev-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-ev-gormek/" data-baslik="Rüyada Ev Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-fare-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/hayvanlar/">Hayvanlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-fare-gormek/">Rüyada Fare Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada fare görmek geleneksel olarak evdeki ya da çevredeki küçük hırsızlıklara, kötü niyetli bir kişiye veya malın azalmasına yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-fare-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-fare-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-fare-gormek/" data-baslik="Rüyada Fare Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-kurt-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/hayvanlar/">Hayvanlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-kurt-gormek/">Rüyada Kurt Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada kurt görmek geleneksel tabirlerde zalim, hırsız ya da yalancı bir düşmana yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-kurt-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-kurt-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-kurt-gormek/" data-baslik="Rüyada Kurt Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-aglamak/">
+  <div class="g-ust"><a href="ruya/kategori/insanlar-ve-olaylar/">İnsanlar ve Olaylar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-aglamak/">Rüyada Ağlamak ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada sessizce ağlamak geleneksel olarak sevince ve ferahlığa, bağırarak ağlamak ise sıkıntıya yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-aglamak/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-aglamak/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-aglamak/" data-baslik="Rüyada Ağlamak ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="burc" data-id="burc/oglak-burcu/">
+  <div class="g-ust"><a href="burc/">Toprak burcu</a> · Burç yorumu</div>
+  <a class="g-baslik" href="burc/oglak-burcu/">Oğlak burcu özellikleri: aşk, kariyer ve uyum</a>
+  <p class="g-ozet">Oğlak burcu.</p>
+  <div class="g-alt"><a href="burc/oglak-burcu/">22 Aralık – 21 Ocak · Oku</a><button type="button" class="g-kaydet" data-id="burc/oglak-burcu/">Kaydet</button><button type="button" class="g-paylas" data-url="burc/oglak-burcu/" data-baslik="Oğlak burcu özellikleri: aşk, kariyer ve uyum">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-cenaze-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/insanlar-ve-olaylar/">İnsanlar ve Olaylar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-cenaze-gormek/">Rüyada Cenaze Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada cenaze görmek geleneksel tabirlerde çoğunlukla bir sıkıntının sona ermesine, nasihate ve bazen de bir dönemin kapanmasına yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-cenaze-gormek/">4 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-cenaze-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-cenaze-gormek/" data-baslik="Rüyada Cenaze Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-olmek/">
+  <div class="g-ust"><a href="ruya/kategori/insanlar-ve-olaylar/">İnsanlar ve Olaylar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-olmek/">Rüyada Ölmek (Kendi Ölümünü Görmek) ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada kendini ölmüş görmek korkutucu olsa da geleneksel tabirlerde çoğunlukla uzun ömür, tövbe ve hayatta yeni bir döneme geçiş olarak yorumlanır.</p>
+  <div class="g-alt"><a href="ruya/ruyada-olmek/">4 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-olmek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-olmek/" data-baslik="Rüyada Ölmek (Kendi Ölümünü Görmek) ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-sac-kesmek/">
+  <div class="g-ust"><a href="ruya/kategori/vucut-ve-saglik/">Vücut ve Sağlık</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-sac-kesmek/">Rüyada Saç Kesmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada saç kesmek geleneksel tabirlerde borçtan ve dertten kurtulmaya yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-sac-kesmek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-sac-kesmek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-sac-kesmek/" data-baslik="Rüyada Saç Kesmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-kan-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/vucut-ve-saglik/">Vücut ve Sağlık</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-kan-gormek/">Rüyada Kan Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada kan görmek geleneksel olarak haram mal, günah ya da yaşanacak bir sıkıntıya yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-kan-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-kan-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-kan-gormek/" data-baslik="Rüyada Kan Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="burc" data-id="burc/kova-burcu/">
+  <div class="g-ust"><a href="burc/">Hava burcu</a> · Burç yorumu</div>
+  <a class="g-baslik" href="burc/kova-burcu/">Kova burcu özellikleri: aşk, kariyer ve uyum</a>
+  <p class="g-ozet">Kova burcu.</p>
+  <div class="g-alt"><a href="burc/kova-burcu/">22 Ocak – 19 Şubat · Oku</a><button type="button" class="g-kaydet" data-id="burc/kova-burcu/">Kaydet</button><button type="button" class="g-paylas" data-url="burc/kova-burcu/" data-baslik="Kova burcu özellikleri: aşk, kariyer ve uyum">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-akrep-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/hayvanlar/">Hayvanlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-akrep-gormek/">Rüyada Akrep Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada akrep görmek geleneksel olarak dili zehirli, dedikoducu ya da yakından zarar vermeye çalışan birine yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-akrep-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-akrep-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-akrep-gormek/" data-baslik="Rüyada Akrep Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-orumcek-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/hayvanlar/">Hayvanlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-orumcek-gormek/">Rüyada Örümcek Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada örümcek görmek geleneksel tabirlerde zayıf ama hileci bir düşmana yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-orumcek-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-orumcek-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-orumcek-gormek/" data-baslik="Rüyada Örümcek Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-dogum-yapmak/">
+  <div class="g-ust"><a href="ruya/kategori/insanlar-ve-olaylar/">İnsanlar ve Olaylar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-dogum-yapmak/">Rüyada Doğum Yapmak ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada doğum yapmak sıkıntıdan kurtulmaya, bir işin sonuçlanmasına ve hayatta yeni bir sayfaya yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-dogum-yapmak/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-dogum-yapmak/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-dogum-yapmak/" data-baslik="Rüyada Doğum Yapmak ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-hamile-olmak/">
+  <div class="g-ust"><a href="ruya/kategori/insanlar-ve-olaylar/">İnsanlar ve Olaylar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-hamile-olmak/">Rüyada Hamile Olmak ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada hamile olmak geleneksel olarak artan rızık, büyüyen sorumluluk ve gerçekleşmeyi bekleyen bir planla ilişkilendirilir.</p>
+  <div class="g-alt"><a href="ruya/ruyada-hamile-olmak/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-hamile-olmak/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-hamile-olmak/" data-baslik="Rüyada Hamile Olmak ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="burc" data-id="burc/balik-burcu/">
+  <div class="g-ust"><a href="burc/">Su burcu</a> · Burç yorumu</div>
+  <a class="g-baslik" href="burc/balik-burcu/">Balık burcu özellikleri: aşk, kariyer ve uyum</a>
+  <p class="g-ozet">Balık burcu.</p>
+  <div class="g-alt"><a href="burc/balik-burcu/">20 Şubat – 20 Mart · Oku</a><button type="button" class="g-kaydet" data-id="burc/balik-burcu/">Kaydet</button><button type="button" class="g-paylas" data-url="burc/balik-burcu/" data-baslik="Balık burcu özellikleri: aşk, kariyer ve uyum">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-bebek-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/insanlar-ve-olaylar/">İnsanlar ve Olaylar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-bebek-gormek/">Rüyada Bebek Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada bebek görmek yeni başlangıçlara, temiz bir sayfaya ve müjdeli haberlere yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-bebek-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-bebek-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-bebek-gormek/" data-baslik="Rüyada Bebek Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-deniz-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/doga-ve-hava/">Doğa ve Hava</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-deniz-gormek/">Rüyada Deniz Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada sakin deniz görmek huzur, bolluk ve güçlü birinden yardım.</p>
+  <div class="g-alt"><a href="ruya/ruyada-deniz-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-deniz-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-deniz-gormek/" data-baslik="Rüyada Deniz Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-su-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/doga-ve-hava/">Doğa ve Hava</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-su-gormek/">Rüyada Su Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada berrak su görmek rızık, bereket ve huzur olarak yorumlanır.</p>
+  <div class="g-alt"><a href="ruya/ruyada-su-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-su-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-su-gormek/" data-baslik="Rüyada Su Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-altin-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/esyalar-ve-mekanlar/">Eşyalar ve Mekânlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-altin-gormek/">Rüyada Altın Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada altın görmek erkekler için geleneksel olarak sıkıntı ve yük, kadınlar için ise süs, evlilik ve sevinç olarak yorumlanır.</p>
+  <div class="g-alt"><a href="ruya/ruyada-altin-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-altin-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-altin-gormek/" data-baslik="Rüyada Altın Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-para-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/esyalar-ve-mekanlar/">Eşyalar ve Mekânlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-para-gormek/">Rüyada Para Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada kâğıt para görmek geleneksel olarak sıkıntı ve tartışmaya, madeni para ise küçük kazançlara yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-para-gormek/">6 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-para-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-para-gormek/" data-baslik="Rüyada Para Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-kedi-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/hayvanlar/">Hayvanlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-kedi-gormek/">Rüyada Kedi Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada kedi görmek geleneksel olarak sinsi bir kişi, hırsız ya da nankörlük olarak yorumlanır.</p>
+  <div class="g-alt"><a href="ruya/ruyada-kedi-gormek/">6 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-kedi-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-kedi-gormek/" data-baslik="Rüyada Kedi Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-kopek-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/hayvanlar/">Hayvanlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-kopek-gormek/">Rüyada Köpek Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada köpek görmek geleneksel tabirlerde çoğunlukla düşman ya da kötü niyetli kişi, sadık ve evcil köpek ise vefalı bir dost olarak yorumlanır.</p>
+  <div class="g-alt"><a href="ruya/ruyada-kopek-gormek/">6 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-kopek-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-kopek-gormek/" data-baslik="Rüyada Köpek Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-olmus-birini-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/insanlar-ve-olaylar/">İnsanlar ve Olaylar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-olmus-birini-gormek/">Rüyada Ölmüş Birini Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada ölmüş birini görmek geleneksel olarak o kişinin hâlinden bir haber ya da rüya sahibine bir uyarı olarak yorumlanır.</p>
+  <div class="g-alt"><a href="ruya/ruyada-olmus-birini-gormek/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-olmus-birini-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-olmus-birini-gormek/" data-baslik="Rüyada Ölmüş Birini Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-dis-dokulmesi/">
+  <div class="g-ust"><a href="ruya/kategori/vucut-ve-saglik/">Vücut ve Sağlık</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-dis-dokulmesi/">Rüyada Diş Dökülmesi ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada diş dökülmesi geleneksel olarak aile ve akrabalarla ilgili haberlere yorulur.</p>
+  <div class="g-alt"><a href="ruya/ruyada-dis-dokulmesi/">5 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-dis-dokulmesi/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-dis-dokulmesi/" data-baslik="Rüyada Diş Dökülmesi ne anlama gelir?">Paylaş</button></div>
+</article>
+<article class="gonderi" data-tip="ruya" data-id="ruya/ruyada-yilan-gormek/">
+  <div class="g-ust"><a href="ruya/kategori/hayvanlar/">Hayvanlar</a> · Rüya tabiri</div>
+  <a class="g-baslik" href="ruya/ruyada-yilan-gormek/">Rüyada Yılan Görmek ne anlama gelir?</a>
+  <p class="g-ozet">Rüyada yılan görmek çoğunlukla gizli bir düşmana, kıskançlığa ya da karşılaşılacak bir sınava işaret eder.</p>
+  <div class="g-alt"><a href="ruya/ruyada-yilan-gormek/">6 farklı durumun yorumu · Oku</a><button type="button" class="g-kaydet" data-id="ruya/ruyada-yilan-gormek/">Kaydet</button><button type="button" class="g-paylas" data-url="ruya/ruyada-yilan-gormek/" data-baslik="Rüyada Yılan Görmek ne anlama gelir?">Paylaş</button></div>
+</article>
   </div>
-  <div class="kategori">
-    <a class="k-ad" href="ruya/kategori/esyalar-ve-mekanlar/">Eşyalar ve Mekânlar</a><small>8 rüya</small>
-    <ul><li><a href="ruya/ruyada-altin-gormek/">Rüyada Altın Görmek</a></li><li><a href="ruya/ruyada-araba-gormek/">Rüyada Araba Görmek</a></li><li><a href="ruya/ruyada-ayakkabi-gormek/">Rüyada Ayakkabı Görmek</a></li><li><a href="ruya/ruyada-ekmek-gormek/">Rüyada Ekmek Görmek</a></li></ul>
-    <a class="k-tumu" href="ruya/kategori/esyalar-ve-mekanlar/">Tümünü gör →</a>
-  </div>
-  <div class="kategori">
-    <a class="k-ad" href="ruya/kategori/vucut-ve-saglik/">Vücut ve Sağlık</a><small>3 rüya</small>
-    <ul><li><a href="ruya/ruyada-dis-dokulmesi/">Rüyada Diş Dökülmesi</a></li><li><a href="ruya/ruyada-kan-gormek/">Rüyada Kan Görmek</a></li><li><a href="ruya/ruyada-sac-kesmek/">Rüyada Saç Kesmek</a></li></ul>
-    <a class="k-tumu" href="ruya/kategori/vucut-ve-saglik/">Tümünü gör →</a>
-  </div>
+  <p class="bos-mesaj" id="akisBos" hidden></p>
+  <div id="defter" hidden></div>
+  <button type="button" class="dugme-cerceve" id="dahaFazla">Daha fazla göster</button>
 </div>
-</section>
-<!-- REKLAM ALANI: AdSense reklam birimi kodunu bu div'in içine koyun -->
-<div class="ad-slot" id="reklam-ust"></div>
-<section class="iki-kolon">
+<aside class="yan">
   <div class="card ui" id="burcum-ne">
   <h2 style="margin-top:0">Burcum ne?</h2>
   <div class="grid2">
@@ -101,62 +548,27 @@
       <div style="grid-column:1/-1"><button class="dugme" type="submit">Uyumu gör</button></div>
     </form>
   </div>
-</section>
-<section>
-<div class="bolum-baslik"><h2>Burç yorumları</h2><a href="burc/">Tüm burçlar →</a></div>
-<div class="burc-izgara">
-  <a href="burc/koc-burcu/"><b>Koç</b><small>21 Mart – 20 Nisan</small><small>Ateş burcu</small></a>
-  <a href="burc/boga-burcu/"><b>Boğa</b><small>21 Nisan – 21 Mayıs</small><small>Toprak burcu</small></a>
-  <a href="burc/ikizler-burcu/"><b>İkizler</b><small>22 Mayıs – 22 Haziran</small><small>Hava burcu</small></a>
-  <a href="burc/yengec-burcu/"><b>Yengeç</b><small>23 Haziran – 22 Temmuz</small><small>Su burcu</small></a>
-  <a href="burc/aslan-burcu/"><b>Aslan</b><small>23 Temmuz – 22 Ağustos</small><small>Ateş burcu</small></a>
-  <a href="burc/basak-burcu/"><b>Başak</b><small>23 Ağustos – 22 Eylül</small><small>Toprak burcu</small></a>
-  <a href="burc/terazi-burcu/"><b>Terazi</b><small>23 Eylül – 22 Ekim</small><small>Hava burcu</small></a>
-  <a href="burc/akrep-burcu/"><b>Akrep</b><small>23 Ekim – 21 Kasım</small><small>Su burcu</small></a>
-  <a href="burc/yay-burcu/"><b>Yay</b><small>22 Kasım – 21 Aralık</small><small>Ateş burcu</small></a>
-  <a href="burc/oglak-burcu/"><b>Oğlak</b><small>22 Aralık – 21 Ocak</small><small>Toprak burcu</small></a>
-  <a href="burc/kova-burcu/"><b>Kova</b><small>22 Ocak – 19 Şubat</small><small>Hava burcu</small></a>
-  <a href="burc/balik-burcu/"><b>Balık</b><small>20 Şubat – 20 Mart</small><small>Su burcu</small></a>
+  <div class="card">
+    <h2 style="margin-top:0">Rüya kategorileri</h2>
+    <ul class="yan-liste"><li><a href="ruya/kategori/hayvanlar/">Hayvanlar</a><span>25</span></li><li><a href="ruya/kategori/insanlar-ve-olaylar/">İnsanlar ve Olaylar</a><span>16</span></li><li><a href="ruya/kategori/doga-ve-hava/">Doğa ve Hava</a><span>6</span></li><li><a href="ruya/kategori/esyalar-ve-mekanlar/">Eşyalar ve Mekânlar</a><span>8</span></li><li><a href="ruya/kategori/vucut-ve-saglik/">Vücut ve Sağlık</a><span>3</span></li></ul>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0">Burçlar</h2>
+    <div class="yan-burc"><a href="burc/koc-burcu/">Koç</a><a href="burc/boga-burcu/">Boğa</a><a href="burc/ikizler-burcu/">İkizler</a><a href="burc/yengec-burcu/">Yengeç</a><a href="burc/aslan-burcu/">Aslan</a><a href="burc/basak-burcu/">Başak</a><a href="burc/terazi-burcu/">Terazi</a><a href="burc/akrep-burcu/">Akrep</a><a href="burc/yay-burcu/">Yay</a><a href="burc/oglak-burcu/">Oğlak</a><a href="burc/kova-burcu/">Kova</a><a href="burc/balik-burcu/">Balık</a></div>
+  </div>
+  <!-- REKLAM ALANI: AdSense reklam birimi kodunu bu div'in içine koyun -->
+<div class="ad-slot" id="reklam-yan"></div>
+</aside>
 </div>
-</section>
-<section class="iki-kolon">
-  <div>
-    <div class="bolum-baslik"><h2>Çok merak edilenler</h2></div>
-    <div class="liste-ozet">
-      <a href="ruya/ruyada-yilan-gormek/"><b>Rüyada Yılan Görmek</b><span>Rüyada yılan görmek çoğunlukla gizli bir düşmana, kıskançlığa ya da karşılaşılacak bir sınava işaret eder.</span></a>
-      <a href="ruya/ruyada-dis-dokulmesi/"><b>Rüyada Diş Dökülmesi</b><span>Rüyada diş dökülmesi geleneksel olarak aile ve akrabalarla ilgili haberlere yorulur.</span></a>
-      <a href="ruya/ruyada-olmus-birini-gormek/"><b>Rüyada Ölmüş Birini Görmek</b><span>Rüyada ölmüş birini görmek geleneksel olarak o kişinin hâlinden bir haber ya da rüya sahibine bir uyarı…</span></a>
-      <a href="ruya/ruyada-para-gormek/"><b>Rüyada Para Görmek</b><span>Rüyada kâğıt para görmek geleneksel olarak sıkıntı ve tartışmaya, madeni para ise küçük kazançlara yorulur.</span></a>
-      <a href="ruya/ruyada-bebek-gormek/"><b>Rüyada Bebek Görmek</b><span>Rüyada bebek görmek yeni başlangıçlara, temiz bir sayfaya ve müjdeli haberlere yorulur.</span></a>
-      <a href="ruya/ruyada-eski-sevgiliyi-gormek/"><b>Rüyada Eski Sevgiliyi Görmek</b><span>Rüyada eski sevgiliyi görmek çoğunlukla geçmişle ilgili kapanmamış duyguların ya da bugünkü bir durumun…</span></a>
-    </div>
-  </div>
-  <div>
-    <div class="bolum-baslik"><h2>Yeni eklenenler</h2></div>
-    <div class="liste-ozet">
-      <a href="ruya/ruyada-kelebek-gormek/"><b>Rüyada Kelebek Görmek</b><span>Rüyada kelebek görmek günümüz yorumlarında değişim, yenilenme, güzel haber ve özgürlük olarak yorumlanır.</span></a>
-      <a href="ruya/ruyada-karinca-gormek/"><b>Rüyada Karınca Görmek</b><span>Rüyada karınca görmek geleneksel tabirlerde kalabalık bir aile, rızık, çalışkanlık ve bereket olarak…</span></a>
-      <a href="ruya/ruyada-ari-gormek/"><b>Rüyada Arı Görmek</b><span>Rüyada arı görmek geleneksel tabirlerde helal kazanç, çalışkanlık, bereket ve faydalı insanlarla yorumlanır.</span></a>
-      <a href="ruya/ruyada-timsah-gormek/"><b>Rüyada Timsah Görmek</b><span>Rüyada timsah görmek geleneksel tabirlerde güçlü, acımasız ve tehlikeli bir düşmana yorulur.</span></a>
-      <a href="ruya/ruyada-kertenkele-gormek/"><b>Rüyada Kertenkele Görmek</b><span>Rüyada kertenkele görmek geleneksel tabirlerde zayıf ama sinsi bir düşmana ya da dedikoduya yorulur.</span></a>
-      <a href="ruya/ruyada-kaplumbaga-gormek/"><b>Rüyada Kaplumbağa Görmek</b><span>Rüyada kaplumbağa görmek geleneksel tabirlerde ilim, sabır ve uzun ömür olarak yorumlanır.</span></a>
-    </div>
-  </div>
-</section>
-<!-- REKLAM ALANI: AdSense reklam birimi kodunu bu div'in içine koyun -->
-<div class="ad-slot" id="reklam-orta"></div>
-<section class="bilgi">
-<h2>Rüyalar ve burçlar hakkında</h2>
-<p>Rüya tabirleri, rüyada görülen sembollerin anlamını yorumlama geleneğidir. Sitemizdeki her tabir, Türk-İslam kültüründe yaygın kabul gören geleneksel yorumları ve modern psikolojinin rüyalara bakışını birlikte sunar. Burç yorumları ise geleneksel astrolojideki element, nitelik ve gezegen bilgilerine dayanır.</p>
-<p>Bu yorumlar inanç ve kültürel birikime dayanır; kesin bilgi ya da kehanet değildir.</p>
-</section>
 </div></main>
 <footer class="site"><div class="wrap">
   <a href="ruya/">Rüya Tabirleri</a><a href="burc/">Burçlar</a><a href="burc/uyum/">Burç Uyumu</a><a href="hakkinda/">Hakkında</a><a href="gizlilik/">Gizlilik</a>
   <p>© Rüya ve Burç Rehberi. Rüya ve burç yorumları geleneksel inanış ve kültürel birikime dayanır; kesin bilgi ya da kehanet değildir.</p>
 </div></footer>
-<script src="assets/arama.js?v=a4288559"></script>
-<script src="assets/ortak.js?v=a4288559"></script>
+<script src="assets/arama.js?v=ef72ffac"></script>
+<script src="assets/ortak.js?v=ef72ffac"></script>
+<script src="assets/yorum.js?v=ef72ffac"></script>
+<script src="assets/akis.js?v=ef72ffac"></script>
 <script>
 var KOK = '';
 var BURCLAR = [{"slug":"koc-burcu","ad":"Koç","sembol":"♈","bas":[3,21],"bit":[4,20],"element":"Ateş","gezegen":"Mars"},{"slug":"boga-burcu","ad":"Boğa","sembol":"♉","bas":[4,21],"bit":[5,21],"element":"Toprak","gezegen":"Venüs"},{"slug":"ikizler-burcu","ad":"İkizler","sembol":"♊","bas":[5,22],"bit":[6,22],"element":"Hava","gezegen":"Merkür"},{"slug":"yengec-burcu","ad":"Yengeç","sembol":"♋","bas":[6,23],"bit":[7,22],"element":"Su","gezegen":"Ay"},{"slug":"aslan-burcu","ad":"Aslan","sembol":"♌","bas":[7,23],"bit":[8,22],"element":"Ateş","gezegen":"Güneş"},{"slug":"basak-burcu","ad":"Başak","sembol":"♍","bas":[8,23],"bit":[9,22],"element":"Toprak","gezegen":"Merkür"},{"slug":"terazi-burcu","ad":"Terazi","sembol":"♎","bas":[9,23],"bit":[10,22],"element":"Hava","gezegen":"Venüs"},{"slug":"akrep-burcu","ad":"Akrep","sembol":"♏","bas":[10,23],"bit":[11,21],"element":"Su","gezegen":"Plüton (geleneksel olarak Mars)"},{"slug":"yay-burcu","ad":"Yay","sembol":"♐","bas":[11,22],"bit":[12,21],"element":"Ateş","gezegen":"Jüpiter"},{"slug":"oglak-burcu","ad":"Oğlak","sembol":"♑","bas":[12,22],"bit":[1,21],"element":"Toprak","gezegen":"Satürn"},{"slug":"kova-burcu","ad":"Kova","sembol":"♒","bas":[1,22],"bit":[2,19],"element":"Hava","gezegen":"Uranüs (geleneksel olarak Satürn)"},{"slug":"balik-burcu","ad":"Balık","sembol":"♓","bas":[2,20],"bit":[3,20],"element":"Su","gezegen":"Neptün (geleneksel olarak Jüpiter)"}];
