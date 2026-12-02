@@ -27,7 +27,7 @@ if (new Set(ruyalar.map(r => r.slug)).size !== ruyalar.length) throw new Error('
 // Her sayfadaki arama kutusu. Sonuçlar kutunun hemen altında gösterilir.
 function araKutusu() {
   return `<form class="ara" role="search" action="javascript:void(0)" data-ara>
-  <div class="ara-satir"><input type="search" name="q" placeholder="Rüyanda ne gördün? Ör. yılan, diş, para" autocomplete="off" enterkeyhint="search" aria-label="Rüya ara"><button type="submit">Ara</button></div>
+  <div class="ara-satir"><input type="search" name="q" placeholder="Rüyanda ne gördün?" autocomplete="off" enterkeyhint="search" aria-label="Rüya ara"><button type="submit">Ara</button></div>
   <div class="ara-sonuc" aria-live="polite" hidden></div>
 </form>`;
 }
@@ -68,11 +68,24 @@ ${jsonld}
 <!-- REKLAM: Google AdSense onaylanınca verilen <script async src="https://pagead2.googlesyndication.com/..."> kodunu buraya yapıştırın. -->
 </head>
 <body data-kok="${ust}">
-<header class="site"><div class="wrap">
+<header class="site"><div class="wrap ust">
   <a class="logo" href="${ust}">Rüya ve Burç Rehberi</a>
-  <nav><a href="${ust}ruya/">Rüyalar</a><a href="${ust}burc/">Burçlar</a></nav>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="anamenu">Menü</button>
+  <nav class="anamenu" id="anamenu" aria-label="Ana menü">
+    <a href="${ust}ruya/">Rüya Tabirleri</a>
+    <details class="acilir">
+      <summary>Burç Yorumları</summary>
+      <div class="acilir-icerik">
+${burclar.map(b => `        <a href="${ust}burc/${b.slug}/">${b.ad}</a>`).join('\n')}
+        <a class="tumu" href="${ust}burc/">Tüm burçlar →</a>
+      </div>
+    </details>
+    <a href="${ust}burc/uyum/">Burç Uyumu</a>
+    <a href="${ust}burc/#burcum-ne">Burcum Ne?</a>
+  </nav>
+  ${araKutusu()}
 </div></header>
-${hero || `<div class="wrap arabar">${araKutusu()}</div>`}
+${hero}
 <main><div class="wrap">
 ${crumbs}
 ${govde}
@@ -197,7 +210,7 @@ ${burcListesi('../../')}`;
 }
 
 // ------------------------------------------------------------ BURÇ LİSTESİ + BURCUM NE
-const burcumNe = `<div class="card ui">
+const burcumNe = `<div class="card ui" id="burcum-ne">
   <h2 style="margin-top:0">Burcum ne?</h2>
   <div class="grid2">
     <div><label for="bg">Doğum günü</label><select id="bg">${Array.from({ length: 31 }, (_, i) => `<option>${i + 1}</option>`).join('')}</select></div>
@@ -287,8 +300,7 @@ yaz('index.html', sayfa({
   aciklama: 'Rüyada ne gördünüz? En çok merak edilen rüyaların anlamları, 12 burcun özellikleri, burç uyumu ve "burcum ne" aracı. Uzun, açıklayıcı ve anlaşılır yorumlar.',
   hero: `<section class="hero"><div class="wrap">
   <h1>Rüyanda ne gördün?</h1>
-  <p>Rüya tabirleri ve burç yorumları.</p>
-  ${araKutusu()}
+  <p>Rüyalarının anlamını öğrenmek için en üstteki arama kutusuna yaz ya da aşağıdan seç.</p>
 </div></section>`,
   govde: `<h2 style="margin-top:6px">Rüya tabirleri</h2>
 ${ruyaListesi('ana', '', ruyalar)}
