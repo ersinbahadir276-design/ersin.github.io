@@ -9,7 +9,7 @@ const BASE = 'https://ersinbahadir276-design.github.io/ersin.github.io/rehber/';
 const SITE = 'Rüya ve Burç Rehberi';
 
 const ruyalar = [
-  ...require('./ruyalar-1.js'), ...require('./ruyalar-2.js'), ...require('./ruyalar-3.js'), ...require('./ruyalar-4.js')
+  ...require('./ruyalar-1.js'), ...require('./ruyalar-2.js'), ...require('./ruyalar-3.js'), ...require('./ruyalar-4.js'), ...require('./ruyalar-5.js')
 ].map(r => ({ ...r, baslik: r.baslik || `Rüyada ${r.ad} Görmek` }))
  .sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
 const burclar = require('./burclar.js');
@@ -77,11 +77,13 @@ ${betik ? `<script>\n${betik}\n</script>` : ''}
 
 const reklam = id => `<!-- REKLAM ALANI: AdSense reklam birimi kodunu bu div'in içine koyun -->\n<div class="ad-slot" id="${id}"></div>`;
 
+// Aramada kullanılacak anahtar kelimeler: rüyanın adı ve "farklı durumlar" başlıkları
+const anahtar = r => [r.ad, r.baslik, ...r.durumlar.map(d => d[0])].join(' | ');
 function ruyaListesi(id, ust, liste = ruyalar) {
   return `<div class="tools" id="${id}">
-${liste.map(r => `  <a class="tool" href="${ust}ruya/${r.slug}/">${r.baslik}</a>`).join('\n')}
+${liste.map(r => `  <a class="tool" href="${ust}ruya/${r.slug}/" data-k="${esc(anahtar(r))}">${r.baslik}</a>`).join('\n')}
 </div>
-<p class="empty" id="${id}-bos" hidden>Bu rüya henüz eklenmedi. Yakında yeni rüya tabirleri eklenecek.</p>`;
+<p class="empty" id="${id}-bos" hidden>Bu rüya henüz sitede yok. Başka bir kelimeyle deneyin (ör. yılan, diş, para); yeni rüyalar sürekli ekleniyor.</p>`;
 }
 function burcListesi(ust) {
   return `<div class="tools zodiac">
