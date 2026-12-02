@@ -17,9 +17,15 @@
   // Kelimenin kökü: ilk 4 harf (Türkçe ekleri atmak için basit bir yaklaşım)
   function eslesir(w, hay) {
     var kok = w.slice(0, Math.min(w.length, 4));
-    for (var i = 0; i < hay.length; i++) if (hay[i].indexOf(kok) === 0) return true;
+    for (var i = 0; i < hay.length; i++) {
+      var h = hay[i];
+      if (h.indexOf(kok) === 0) return true;
+      // "dislerim" → "dis", "kopekler" → "kopek": aranan kelime, kısa bir kelimenin ekli hâli
+      if (h.length >= 3 && w.indexOf(h) === 0) return true;
+    }
     return false;
   }
+  window.RB = { norm: norm, kelimeler: kelimeler, eslesir: eslesir };
   var dizin = (window.ARAMA || []).map(function (r) { return { r: r, hay: norm(r.b + ' ' + r.k).split(' ') }; });
   function ara(q) {
     var ws = kelimeler(q);

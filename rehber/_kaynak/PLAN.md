@@ -53,3 +53,5 @@ Hedef: 3 ayda ~200, 6 ayda ~400 rüya.
 - 2026-12-02: Arama kutusu yeniden yapıldı: her sayfada, Ara butonlu, sonuçlar kutunun altında; dosyalara sürüm numarası eklendi (eski önbellek sorunu).
 - 2026-12-02: Yeni ana menü: Rüya Tabirleri, Burç Yorumları (12 burç açılır menü), Burç Uyumu, Burcum Ne?; arama sağ üstte; telefonda Menü butonu.
 - 2026-12-02: Ana sayfa yeniden tasarlandı (kategoriler, burcum ne + burç uyumu, burç ızgarası, çok merak edilenler, yeni eklenenler); 5 rüya kategorisi sayfası eklendi.
+- 2026-12-02: Ana sayfa Reddit tarzı akışa çevrildi: 'Rüyanı anlat' yorumlayıcı, sekmeler, kaydet, paylaş, rüya defteri (localStorage). Menüye Soru-Cevap; 6 soru-cevap yazısı eklendi.
+- Sonraki adım: Firebase kurulursa gerçek kullanıcı soruları/cevapları ve oylama eklenecek.
