@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>İki Tarih Arası Gün Hesaplama | Kolay Hesapla</title>
+<meta name="description" content="İki tarih arasında kaç gün, hafta ve iş günü olduğunu bulun ya da bir tarihe gün ekleyip çıkarın.">
+<link rel="canonical" href="https://ersinbahadir276-design.github.io/ersin.github.io/hesapla/tarih/">
+<meta property="og:title" content="İki Tarih Arası Gün Hesaplama | Kolay Hesapla">
+<meta property="og:description" content="İki tarih arasında kaç gün, hafta ve iş günü olduğunu bulun ya da bir tarihe gün ekleyip çıkarın.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ersinbahadir276-design.github.io/ersin.github.io/hesapla/tarih/">
+<meta property="og:locale" content="tr_TR">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+<!-- REKLAM: Google AdSense onaylandığında size verilen <script async src="https://pagead2.googlesyndication.com/..."> kodunu buraya yapıştırın. -->
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="logo" href="../">🧮 Kolay<span>Hesapla</span></a>
+  <nav><a href="../">Araçlar</a><a href="../hakkinda/">Hakkında</a></nav>
+</div></header>
+<main><div class="wrap">
+<div class="crumbs"><a href="../">Ana sayfa</a> › İki Tarih Arası Gün Hesaplama</div>
+<h1>İki Tarih Arası Gün Hesaplama</h1>
+<p class="lead">İki tarih arasında kaç gün, hafta ve iş günü olduğunu bulun ya da bir tarihe gün ekleyip çıkarın.</p>
+<!-- REKLAM ALANI (üst): AdSense reklam birimi kodunu bu div'in içine koyun -->
+<div class="ad-slot" id="reklam-ust"></div>
+<form id="f">
+<div class="card">
+  <h3 style="margin-top:0">İki tarih arası</h3>
+  <div class="grid2">
+    <div class="field"><label for="t1">Başlangıç</label><input id="t1" type="date"></div>
+    <div class="field"><label for="t2">Bitiş</label><input id="t2" type="date"></div>
+  </div>
+  <div class="result"><div class="label">Aradaki süre</div><div class="big" id="fark">—</div><div class="rows" id="rows"></div></div>
+</div>
+<br>
+<div class="card">
+  <h3 style="margin-top:0">Tarihe gün ekle / çıkar</h3>
+  <div class="grid2">
+    <div class="field"><label for="t3">Tarih</label><input id="t3" type="date"></div>
+    <div class="field"><label for="g3">Gün (çıkarmak için eksi yazın)</label><input id="g3" type="text" inputmode="numeric" value="90"></div>
+  </div>
+  <div class="result"><div class="label">Sonuç tarihi</div><div class="big" id="son3">—</div></div>
+</div>
+</form>
+<!-- REKLAM ALANI (orta) -->
+<div class="ad-slot" id="reklam-orta"></div>
+<section class="info"><h2>İki tarih arasındaki gün nasıl hesaplanır?</h2>
+<p>Araç, başlangıç gününden bitiş gününe kadar geçen gün sayısını verir. Bitiş günü bu sayıya dahil değildir, dahil edilmesi gerekiyorsa ayrıca gösterilir. İş günü sayısına cumartesi ve pazar girmez. Resmi tatiller hesaba katılmaz.</p>
+<p>Kullanım örnekleri: askerlik ya da tatil için kalan gün, fatura vadesi, hamilelik takibi, kira veya sözleşme süresi.</p></section>
+<h2>Diğer hesaplama araçları</h2>
+<div class="tools">
+  <a class="tool" href="../maas/"><span class="ic">💼</span><b>Net / Brüt Maaş</b><small>2026 vergi ve SGK kesintileriyle</small></a>
+  <a class="tool" href="../kdv/"><span class="ic">🧾</span><b>KDV Hesaplama</b><small>KDV dahil / hariç fiyat</small></a>
+  <a class="tool" href="../kredi/"><span class="ic">🏦</span><b>Kredi Taksit</b><small>Aylık taksit ve ödeme planı</small></a>
+  <a class="tool" href="../yuzde/"><span class="ic">％</span><b>Yüzde Hesaplama</b><small>Yüzdesi, oranı, artış/azalış</small></a>
+  <a class="tool" href="../indirim/"><span class="ic">🏷️</span><b>İndirim Hesaplama</b><small>İndirimli fiyat ve indirim oranı</small></a>
+  <a class="tool" href="../yas/"><span class="ic">🎂</span><b>Yaş Hesaplama</b><small>Kaç yaşındasın, doğum gününe kaç gün</small></a>
+</div>
+</div></main>
+<footer class="site"><div class="wrap">
+  <a href="../">Tüm araçlar</a><a href="../hakkinda/">Hakkında</a><a href="../gizlilik/">Gizlilik</a>
+  <p>© Kolay Hesapla. Sonuçlar bilgilendirme amaçlıdır; resmi işlemler için ilgili kurumdan doğrulayın.</p>
+</div></footer>
+<script src="../assets/ortak.js"></script>
+<script>
+
+var GUNLER = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+function oku(v) { if (!v) return null; var p = v.split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); }
+function yaz(ms) { var d = new Date(ms); return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) + ', ' + GUNLER[d.getUTCDay()]; }
+function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+(function () {
+  var n = new Date(), s = new Date(n.getFullYear(), 11, 31);
+  $('t1').value = iso(n); $('t2').value = iso(s); $('t3').value = iso(n);
+})();
+function hesapla() {
+  var a = oku($('t1').value), b = oku($('t2').value);
+  if (a != null && b != null) {
+    var bas = Math.min(a, b), bit = Math.max(a, b);
+    var gun = Math.round((bit - bas) / 864e5);
+    var is = 0;
+    for (var t = bas; t < bit; t += 864e5) { var w = new Date(t).getUTCDay(); if (w !== 0 && w !== 6) is++; }
+    $('fark').textContent = sayiYaz(gun) + ' gün';
+    $('rows').innerHTML =
+      '<div><span>Hafta</span><b>' + Math.floor(gun / 7) + ' hafta ' + (gun % 7) + ' gün</b></div>' +
+      '<div><span>İş günü (hafta içi)</span><b>' + sayiYaz(is) + ' gün</b></div>' +
+      '<div><span>Bitiş günü dahil</span><b>' + sayiYaz(gun + 1) + ' gün</b></div>';
+  } else { $('fark').textContent = '—'; $('rows').innerHTML = ''; }
+  var c = oku($('t3').value), g = parseInt(String($('g3').value).replace(/[^0-9-]/g, ''), 10);
+  $('son3').textContent = c != null && Number.isFinite(g) ? yaz(c + g * 864e5) : '—';
+}
+canli('f', hesapla);
+</script>
+</body>
+</html>

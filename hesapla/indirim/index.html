@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>İndirim Hesaplama – İndirimli Fiyat ve Oran | Kolay Hesapla</title>
+<meta name="description" content="Yüzde indirimden sonra ürünün ne kadara düştüğünü ya da eski ve yeni fiyata göre indirim oranını hesaplayın.">
+<link rel="canonical" href="https://ersinbahadir276-design.github.io/ersin.github.io/hesapla/indirim/">
+<meta property="og:title" content="İndirim Hesaplama – İndirimli Fiyat ve Oran | Kolay Hesapla">
+<meta property="og:description" content="Yüzde indirimden sonra ürünün ne kadara düştüğünü ya da eski ve yeni fiyata göre indirim oranını hesaplayın.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ersinbahadir276-design.github.io/ersin.github.io/hesapla/indirim/">
+<meta property="og:locale" content="tr_TR">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+<!-- REKLAM: Google AdSense onaylandığında size verilen <script async src="https://pagead2.googlesyndication.com/..."> kodunu buraya yapıştırın. -->
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="logo" href="../">🧮 Kolay<span>Hesapla</span></a>
+  <nav><a href="../">Araçlar</a><a href="../hakkinda/">Hakkında</a></nav>
+</div></header>
+<main><div class="wrap">
+<div class="crumbs"><a href="../">Ana sayfa</a> › İndirim Hesaplama</div>
+<h1>İndirim Hesaplama</h1>
+<p class="lead">Yüzde indirimden sonra ürünün ne kadara düştüğünü ya da eski ve yeni fiyata göre indirim oranını hesaplayın.</p>
+<!-- REKLAM ALANI (üst): AdSense reklam birimi kodunu bu div'in içine koyun -->
+<div class="ad-slot" id="reklam-ust"></div>
+<form id="f">
+<div class="card">
+  <h3 style="margin-top:0">İndirimli fiyat</h3>
+  <div class="grid2">
+    <div class="field"><label for="fiyat">Etiket fiyatı (₺)</label><input id="fiyat" type="text" inputmode="decimal" value="1.499,90"></div>
+    <div class="field"><label for="oran">İndirim (%)</label><input id="oran" type="text" inputmode="decimal" value="30"></div>
+  </div>
+  <div class="field"><label for="ek">Sepette ek indirim (%) <span class="hint">(isteğe bağlı)</span></label><input id="ek" type="text" inputmode="decimal" value="0"></div>
+  <div class="result"><div class="label">Ödeyeceğiniz tutar</div><div class="big" id="yeni">—</div><div class="rows" id="rows"></div></div>
+</div>
+<br>
+<div class="card">
+  <h3 style="margin-top:0">İndirim oranı kaç?</h3>
+  <div class="grid2">
+    <div class="field"><label for="eski2">Eski fiyat (₺)</label><input id="eski2" type="text" inputmode="decimal" value="800"></div>
+    <div class="field"><label for="yeni2">Yeni fiyat (₺)</label><input id="yeni2" type="text" inputmode="decimal" value="599"></div>
+  </div>
+  <div class="result"><div class="label">İndirim oranı</div><div class="big" id="oran2">—</div></div>
+</div>
+</form>
+<!-- REKLAM ALANI (orta) -->
+<div class="ad-slot" id="reklam-orta"></div>
+<section class="info"><h2>İndirim nasıl hesaplanır?</h2>
+<p><b>İndirimli fiyat</b> = Fiyat × (1 − İndirim/100). 1.000 ₺'lik üründe %30 indirim: 1.000 × 0,70 = 700 ₺.</p>
+<p><b>Üst üste indirimler toplanmaz.</b> %30 indirimin üstüne sepette %10 daha indirim, toplam %40 değil %37 eder. Çünkü ikinci indirim zaten düşmüş fiyata uygulanır.</p>
+<p><b>İndirim oranı</b> = (Eski − Yeni) ÷ Eski × 100.</p></section>
+<h2>Diğer hesaplama araçları</h2>
+<div class="tools">
+  <a class="tool" href="../maas/"><span class="ic">💼</span><b>Net / Brüt Maaş</b><small>2026 vergi ve SGK kesintileriyle</small></a>
+  <a class="tool" href="../kdv/"><span class="ic">🧾</span><b>KDV Hesaplama</b><small>KDV dahil / hariç fiyat</small></a>
+  <a class="tool" href="../kredi/"><span class="ic">🏦</span><b>Kredi Taksit</b><small>Aylık taksit ve ödeme planı</small></a>
+  <a class="tool" href="../yuzde/"><span class="ic">％</span><b>Yüzde Hesaplama</b><small>Yüzdesi, oranı, artış/azalış</small></a>
+  <a class="tool" href="../yas/"><span class="ic">🎂</span><b>Yaş Hesaplama</b><small>Kaç yaşındasın, doğum gününe kaç gün</small></a>
+  <a class="tool" href="../tarih/"><span class="ic">📅</span><b>Gün Hesaplama</b><small>İki tarih arası gün, tarihe gün ekleme</small></a>
+</div>
+</div></main>
+<footer class="site"><div class="wrap">
+  <a href="../">Tüm araçlar</a><a href="../hakkinda/">Hakkında</a><a href="../gizlilik/">Gizlilik</a>
+  <p>© Kolay Hesapla. Sonuçlar bilgilendirme amaçlıdır; resmi işlemler için ilgili kurumdan doğrulayın.</p>
+</div></footer>
+<script src="../assets/ortak.js"></script>
+<script>
+
+function hesapla() {
+  var f = sayi($('fiyat').value), o = sayi($('oran').value), e = sayi($('ek').value) || 0;
+  var y = f * (1 - o / 100) * (1 - e / 100);
+  $('yeni').textContent = tl(y);
+  $('rows').innerHTML = Number.isFinite(y)
+    ? '<div><span>Kazancınız</span><b>' + tl(f - y) + '</b></div><div><span>Toplam indirim oranı</span><b>%' + sayiYaz((1 - y / f) * 100) + '</b></div>'
+    : '';
+  var a = sayi($('eski2').value), b = sayi($('yeni2').value);
+  $('oran2').textContent = a > 0 && b >= 0 ? '%' + sayiYaz((a - b) / a * 100) : '—';
+}
+canli('f', hesapla);
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Not Ortalaması Hesaplama – Üniversite AGNO | Kolay Hesapla</title>
+<meta name="description" content="Derslerinizin kredisini ve harf notunu girin; 4'lük sistemde dönem ya da genel not ortalamanızı (GNO/AGNO) hesaplayın.">
+<link rel="canonical" href="https://ersinbahadir276-design.github.io/ersin.github.io/hesapla/ortalama/">
+<meta property="og:title" content="Not Ortalaması Hesaplama – Üniversite AGNO | Kolay Hesapla">
+<meta property="og:description" content="Derslerinizin kredisini ve harf notunu girin; 4'lük sistemde dönem ya da genel not ortalamanızı (GNO/AGNO) hesaplayın.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ersinbahadir276-design.github.io/ersin.github.io/hesapla/ortalama/">
+<meta property="og:locale" content="tr_TR">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+<!-- REKLAM: Google AdSense onaylandığında size verilen <script async src="https://pagead2.googlesyndication.com/..."> kodunu buraya yapıştırın. -->
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="logo" href="../">🧮 Kolay<span>Hesapla</span></a>
+  <nav><a href="../">Araçlar</a><a href="../hakkinda/">Hakkında</a></nav>
+</div></header>
+<main><div class="wrap">
+<div class="crumbs"><a href="../">Ana sayfa</a> › Üniversite Not Ortalaması Hesaplama</div>
+<h1>Üniversite Not Ortalaması Hesaplama</h1>
+<p class="lead">Derslerinizin kredisini ve harf notunu girin; 4'lük sistemde dönem ya da genel not ortalamanızı (GNO/AGNO) hesaplayın.</p>
+<!-- REKLAM ALANI (üst): AdSense reklam birimi kodunu bu div'in içine koyun -->
+<div class="ad-slot" id="reklam-ust"></div>
+<div class="card">
+<form id="f">
+  <div class="course" style="font-weight:600;font-size:.88rem"><span>Ders</span><span>Kredi</span><span>Not</span><span></span></div>
+  <div id="dersler"></div>
+  <button type="button" class="btn" id="ekle">+ Ders ekle</button>
+</form>
+<div class="result">
+  <div class="label">Not ortalaması (4,00 üzerinden)</div>
+  <div class="big" id="ort">—</div>
+  <div class="rows" id="rows"></div>
+</div>
+<p class="note">Harf notu katsayıları üniversiteden üniversiteye değişebilir. Kendi yönetmeliğinizi kontrol edin.</p>
+</div>
+<!-- REKLAM ALANI (orta) -->
+<div class="ad-slot" id="reklam-orta"></div>
+<section class="info"><h2>Not ortalaması nasıl hesaplanır?</h2>
+<p>Her dersin harf notu katsayısı, dersin kredisiyle (ya da AKTS'siyle) çarpılır. Çıkan sayılar toplanır ve toplam krediye bölünür.</p>
+<p>Örnek: Matematik (4 kredi, BB = 3,00) ve Fizik (3 kredi, CB = 2,50) için ortalama (4 × 3,00 + 3 × 2,50) ÷ 7 = 2,79 olur.</p>
+<h3>Harf notu katsayıları</h3>
+<p>AA 4,00 · BA 3,50 · BB 3,00 · CB 2,50 · CC 2,00 · DC 1,50 · DD 1,00 · FD 0,50 · FF 0,00</p></section>
+<h2>Diğer hesaplama araçları</h2>
+<div class="tools">
+  <a class="tool" href="../maas/"><span class="ic">💼</span><b>Net / Brüt Maaş</b><small>2026 vergi ve SGK kesintileriyle</small></a>
+  <a class="tool" href="../kdv/"><span class="ic">🧾</span><b>KDV Hesaplama</b><small>KDV dahil / hariç fiyat</small></a>
+  <a class="tool" href="../kredi/"><span class="ic">🏦</span><b>Kredi Taksit</b><small>Aylık taksit ve ödeme planı</small></a>
+  <a class="tool" href="../yuzde/"><span class="ic">％</span><b>Yüzde Hesaplama</b><small>Yüzdesi, oranı, artış/azalış</small></a>
+  <a class="tool" href="../indirim/"><span class="ic">🏷️</span><b>İndirim Hesaplama</b><small>İndirimli fiyat ve indirim oranı</small></a>
+  <a class="tool" href="../yas/"><span class="ic">🎂</span><b>Yaş Hesaplama</b><small>Kaç yaşındasın, doğum gününe kaç gün</small></a>
+</div>
+</div></main>
+<footer class="site"><div class="wrap">
+  <a href="../">Tüm araçlar</a><a href="../hakkinda/">Hakkında</a><a href="../gizlilik/">Gizlilik</a>
+  <p>© Kolay Hesapla. Sonuçlar bilgilendirme amaçlıdır; resmi işlemler için ilgili kurumdan doğrulayın.</p>
+</div></footer>
+<script src="../assets/ortak.js"></script>
+<script>
+
+var NOTLAR = [['AA', 4], ['BA', 3.5], ['BB', 3], ['CB', 2.5], ['CC', 2], ['DC', 1.5], ['DD', 1], ['FD', 0.5], ['FF', 0]];
+var secim = NOTLAR.map(function (n) { return '<option value="' + n[1] + '">' + n[0] + '</option>'; }).join('');
+function satir(ad, kredi, not) {
+  var d = document.createElement('div');
+  d.className = 'course';
+  d.innerHTML = '<input type="text" placeholder="Ders adı" aria-label="Ders adı"><input type="text" inputmode="decimal" aria-label="Kredi"><select aria-label="Not">' + secim + '</select><button type="button" class="x" aria-label="Dersi sil">×</button>';
+  d.children[0].value = ad; d.children[1].value = kredi; d.children[2].value = String(not);
+  d.querySelector('.x').onclick = function () { d.remove(); hesapla(); };
+  $('dersler').appendChild(d);
+}
+[['Matematik', 4, 3], ['Fizik', 3, 2.5], ['Türk Dili', 2, 4], ['İngilizce', 3, 3.5]].forEach(function (r) { satir(r[0], r[1], r[2]); });
+$('ekle').onclick = function () { satir('', 3, 4); hesapla(); };
+function hesapla() {
+  var topK = 0, topP = 0, basarisiz = 0;
+  $('dersler').querySelectorAll('.course').forEach(function (d) {
+    var k = sayi(d.children[1].value), n = Number(d.children[2].value);
+    if (k > 0) { topK += k; topP += k * n; if (n < 1) basarisiz++; }
+  });
+  if (!topK) { $('ort').textContent = '—'; $('rows').innerHTML = ''; return; }
+  var o = topP / topK;
+  $('ort').textContent = o.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  $('rows').innerHTML =
+    '<div><span>Toplam kredi</span><b>' + sayiYaz(topK) + '</b></div>' +
+    '<div><span>100\'lük karşılığı (YÖK tablosu)</span><b>' + yuzluk(o) + '</b></div>' +
+    '<div><span>Kalınan ders (FD/FF)</span><b>' + basarisiz + '</b></div>';
+}
+// YÖK 4'lük → 100'lük dönüşüm tablosu (doğrusal ara değerleme)
+var YOK = [[2.00, 53.33], [2.50, 66.66], [3.00, 76.66], [3.50, 88.33], [4.00, 100]];
+function yuzluk(o) {
+  if (o < 2) return '—';
+  for (var i = 1; i < YOK.length; i++) {
+    if (o <= YOK[i][0]) {
+      var a = YOK[i - 1], b = YOK[i];
+      return sayiYaz(a[1] + (o - a[0]) / (b[0] - a[0]) * (b[1] - a[1]), 2);
+    }
+  }
+  return '100';
+}
+canli('f', hesapla);
+</script>
+</body>
+</html>
