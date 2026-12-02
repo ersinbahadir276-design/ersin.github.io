@@ -131,7 +131,7 @@ module.exports = [
   ilgili: ['ruyada-olmek', 'ruyada-olmus-birini-gormek', 'ruyada-aglamak']
 },
 {
-  slug: 'ruyada-aglamak', ad: 'Ağlamak', ikon: '😢',
+  slug: 'ruyada-aglamak', ad: 'Ağlamak', ikon: '😢', baslik: 'Rüyada Ağlamak',
   ozet: 'Rüyada sessizce ağlamak geleneksel olarak sevince ve ferahlığa, bağırarak ağlamak ise sıkıntıya yorulur.',
   genel: [
     'Rüyada ağlamanın yorumu, ağlamanın biçimine göre tamamen değişir. Tabir geleneğinde <b>sessizce, gözyaşı dökerek ağlamak sevinç, ferahlık ve sıkıntıdan kurtulmak</b> olarak yorumlanır.',
