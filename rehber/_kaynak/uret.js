@@ -9,7 +9,7 @@ const BASE = 'https://ersinbahadir276-design.github.io/ersin.github.io/rehber/';
 const SITE = 'Rüya ve Burç Rehberi';
 
 const ruyalar = [
-  ...require('./ruyalar-1.js'), ...require('./ruyalar-2.js'), ...require('./ruyalar-3.js')
+  ...require('./ruyalar-1.js'), ...require('./ruyalar-2.js'), ...require('./ruyalar-3.js'), ...require('./ruyalar-4.js')
 ].map(r => ({ ...r, baslik: r.baslik || `Rüyada ${r.ad} Görmek` }))
  .sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
 const burclar = require('./burclar.js');
