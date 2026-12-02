@@ -5,7 +5,6 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 const FILES = {
   player: 'assets/models/player.glb',
   wolf: 'assets/models/wolf.glb',
-  dragon: 'assets/models/dragon.glb',
 };
 
 export async function loadAssets(onProgress) {

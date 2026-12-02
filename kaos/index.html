@@ -9,7 +9,7 @@
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <title>Kaos Adası</title>
-<meta name="description" content="Arkadaşlarınla oynanan komik, kaotik 3D hayatta kalma oyunu.">
+<meta name="description" content="Arkadaşlarınla oynanan 3D hayatta kalma oyunu: avlan, ok-yay yap, geceleri zombilere karşı dayan, sal yapıp adadan kaç.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
@@ -31,7 +31,7 @@
 <div id="menu" class="screen hidden">
   <div class="card">
     <h1 class="logo">KAOS<span>ADASI</span></h1>
-    <p class="tag">Garip bir adaya düştün. Keşfet, kaç, savaş… ve bolca düş.</p>
+    <p class="tag">Uçağınız kocaman, ıssız bir adaya düştü. Avlanın, balta ve ok-yay yapın, geceleri zombilere karşı dayanın… ve sal yapıp kaçın!</p>
     <div class="cols">
     <div class="col">
     <label for="nameIn">Adın</label>
@@ -57,25 +57,22 @@
     <details class="howto"><summary>Kontroller</summary>
       <p><b>Arkadaşlarla:</b> biri "Oda Kur"a basar, çıkan 5 harfli kodu ya da "Paylaş" linkini diğerlerine gönderir. 2–4 kişi oynayabilir. Odayı kuran oyunu kapatmamalı. Tek başına oynamak için de "Oda Kur"a bas.</p>
       <p><b>Telefon:</b> sol tarafta parmağını sürükle (hareket), sağ tarafı sürükle (kamera). Joystick'i kenarda tutarsan depar atarsın. VUR'a uzun basarsan ağır saldırı.</p>
-      <p><b>İnşa ve etkileşim:</b> ağaçlara ve kayalara vurarak odun/taş topla. İNŞA (<kbd>B</kbd>) ile parça seç, VUR (tık) ile koy, DÖNDÜR (<kbd>R</kbd>) ile çevir. TUT (<kbd>E</kbd>) ile kapı aç, sandığa eşya koy, arkadaşını ya da varili kaldır; VUR ile fırlat!</p>
-      <p><b>Bilgisayar:</b> <kbd>WASD</kbd> hareket · <kbd>Shift</kbd> depar · <kbd>Alt</kbd> yürü · <kbd>Boşluk</kbd> zıpla · <kbd>C</kbd> çömel · <kbd>Q</kbd> yuvarlan · <kbd>Sol tık</kbd> vur (basılı tut: ağır) · <kbd>Sağ tık</kbd> ağır vuruş · <kbd>G</kbd> dans · <kbd>V</kbd> kamera</p>
+      <p><b>Hayatta kal:</b> yerdeki elmaların üstünden yürüyerek topla, açlık barı bitmesin. Tavuk, koyun ve inek avla; çiğ eti kamp ateşinde PİŞİR (<kbd>E</kbd>). Ağaca, kayaya, çalıya vurup odun, taş, lif topla; alttaki çubuktan <b>Balta</b> ve <b>Yay</b> üret, tavuk tüyüyle ok yap. Geceleri zombiler çıkar, gün doğunca yanarlar. Sal yerine malzeme götürüp adadan kaçın!</p>
+      <p><b>Yay:</b> yayı seç (<kbd>3</kbd>), sol tıkı basılı tutup ger, bırakınca at. Ortadaki nişangâh nereye bakarsa ok oraya gider. <kbd>V</kbd> ile birinci şahıs (gözünden) bakışa geç.</p>
+      <p><b>İnşa ve etkileşim:</b> İNŞA (<kbd>B</kbd>) ile duvar, kapı, kamp ateşi kur. TUT (<kbd>E</kbd>) ile kapı aç, sandık, arkadaşını ya da varili kaldır; VUR ile fırlat!</p>
+      <p><b>Bilgisayar:</b> <kbd>WASD</kbd> hareket · <kbd>Shift</kbd> depar · <kbd>Boşluk</kbd> zıpla · <kbd>C</kbd> çömel · <kbd>Q</kbd> yuvarlan · <kbd>Sol tık</kbd> vur / yayı ger · <kbd>Sağ tık</kbd> ağır vuruş · <kbd>1-3</kbd> el/balta/yay · <kbd>Tab</kbd> alet değiştir · <kbd>T</kbd> ok üret · <kbd>X</kbd> ye · <kbd>M</kbd> harita · <kbd>V</kbd> kamera · <kbd>G</kbd> dans</p>
     </details>
   </div>
 </div>
 
 <div id="hud" class="hidden">
   <div id="labels"></div>
-  <div id="bars">
-    <div class="bar hp"><i id="hpBar"></i></div>
-    <div class="bar st"><i id="stBar"></i></div>
-  </div>
+  <div id="cross" class="hidden"><i></i></div>
   <div id="players"></div>
-  <div id="inv"></div>
   <div id="hint"></div>
   <div id="hurt"></div>
   <div id="flash"></div>
   <div id="banner"><div id="bnBig"></div><div id="bnSmall"></div></div>
-  <div id="bossBar" class="hidden"><span id="bossName">DEV</span><div class="bb"><i id="bossHp"></i></div></div>
 </div>
 
 <div id="touch">
@@ -89,12 +86,26 @@
   <div class="tbtn" data-act="interact" id="btnInteract" style="right:212px;bottom:30px">TUT</div>
   <div class="tbtn small" data-act="build" style="right:152px;top:70px">İNŞA</div>
   <div class="tbtn small onbuild" data-act="rotate" style="right:212px;bottom:118px">DÖNDÜR</div>
+  <div class="tbtn small" data-act="eat" style="right:220px;top:70px">YE</div>
+  <div class="tbtn small" data-act="swap" style="right:288px;top:70px">ALET</div>
 </div>
 
 <!-- dokunmatik katmanın üstünde kalması gereken, dokunulabilir arayüz -->
 <div id="ui2" class="hidden">
   <div id="room"><span>Oda</span><b id="roomCode">…</b><button id="shareBtn" class="mini hidden">Paylaş</button><span id="pvpTag" class="hidden">Dost ateşi açık</span></div>
   <div id="buildBar" class="hidden"></div>
+  <canvas id="map" width="236" height="236"></canvas>
+  <!-- sol alt: can/açlık/enerji ve envanter -->
+  <div id="stats">
+    <div id="bars">
+      <div class="brow"><span>CAN</span><div class="bar hp"><i id="hpBar"></i></div></div>
+      <div class="brow"><span>AÇLIK</span><div class="bar hunger"><i id="fdBar"></i></div></div>
+      <div class="brow"><span>ENERJİ</span><div class="bar st"><i id="stBar"></i></div></div>
+    </div>
+    <div id="inv"></div>
+    <div id="food"></div>
+  </div>
+  <div id="hotbar"></div>
   <button id="dbg" class="mini">FPS</button>
 </div>
 
@@ -129,8 +140,17 @@
 <div id="dead" class="screen hidden">
   <div class="card center">
     <h2 class="logo small">BAYILDIN!</h2>
-    <p>Kahramanca… ya da pek de değil.</p>
+    <p>Eşyaların sende kaldı. En yakın kamp ateşinin başında uyanacaksın.</p>
     <button id="btnRespawn" class="big">Tekrar Doğ</button>
+  </div>
+</div>
+
+<div id="win" class="screen hidden">
+  <div class="card center">
+    <h2 class="logo small">KURTULDUNUZ!</h2>
+    <p id="winTxt"></p>
+    <button id="btnStay" class="big">Adada kal</button>
+    <button id="btnNew" class="mini" style="margin-top:10px">Yeni ada</button>
   </div>
 </div>
 
