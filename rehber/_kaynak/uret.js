@@ -24,6 +24,19 @@ const duz = s => s.replace(/<[^>]+>/g, '');
 // Benzersizlik kontrolü
 if (new Set(ruyalar.map(r => r.slug)).size !== ruyalar.length) throw new Error('Aynı slug iki kez kullanılmış');
 
+// Her sayfadaki arama kutusu. Sonuçlar kutunun hemen altında gösterilir.
+function araKutusu() {
+  return `<form class="ara" role="search" action="javascript:void(0)" data-ara>
+  <div class="ara-satir"><input type="search" name="q" placeholder="Rüyanda ne gördün? Ör. yılan, diş, para" autocomplete="off" enterkeyhint="search" aria-label="Rüya ara"><button type="submit">Ara</button></div>
+  <div class="ara-sonuc" aria-live="polite" hidden></div>
+</form>`;
+}
+// Arama dizini (tüm rüyalar) ayrı bir dosyaya yazılır; tarayıcı önbelleği için sürüm numarası eklenir.
+const crypto = require('crypto');
+const aramaJs = 'var ARAMA = ' + JSON.stringify(ruyalar.map(r => ({ b: r.baslik, u: 'ruya/' + r.slug + '/', k: [r.ad, ...r.durumlar.map(d => d[0])].join(' | ') }))) + ';\n';
+fs.writeFileSync(path.join(ROOT, 'assets/arama.js'), aramaJs);
+const V = crypto.createHash('md5').update(aramaJs + fs.readFileSync(path.join(ROOT, 'assets/ortak.js')) + fs.readFileSync(path.join(ROOT, 'assets/style.css'))).digest('hex').slice(0, 8);
+
 function sayfa({ yol, baslik, aciklama, govde, hero = '', betik = '', kirinti = [] }) {
   const derinlik = yol ? yol.split('/').filter(Boolean).length : 0;
   const ust = '../'.repeat(derinlik);
@@ -50,16 +63,16 @@ function sayfa({ yol, baslik, aciklama, govde, hero = '', betik = '', kirinti = 
 <meta property="og:locale" content="tr_TR">
 <meta property="og:site_name" content="${SITE}">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌙</text></svg>">
-<link rel="stylesheet" href="${ust}assets/style.css">
+<link rel="stylesheet" href="${ust}assets/style.css?v=${V}">
 ${jsonld}
 <!-- REKLAM: Google AdSense onaylanınca verilen <script async src="https://pagead2.googlesyndication.com/..."> kodunu buraya yapıştırın. -->
 </head>
-<body>
+<body data-kok="${ust}">
 <header class="site"><div class="wrap">
   <a class="logo" href="${ust}">Rüya ve Burç Rehberi</a>
   <nav><a href="${ust}ruya/">Rüyalar</a><a href="${ust}burc/">Burçlar</a></nav>
 </div></header>
-${hero}
+${hero || `<div class="wrap arabar">${araKutusu()}</div>`}
 <main><div class="wrap">
 ${crumbs}
 ${govde}
@@ -68,7 +81,8 @@ ${govde}
   <a href="${ust}ruya/">Rüya Tabirleri</a><a href="${ust}burc/">Burçlar</a><a href="${ust}burc/uyum/">Burç Uyumu</a><a href="${ust}hakkinda/">Hakkında</a><a href="${ust}gizlilik/">Gizlilik</a>
   <p>© ${SITE}. Rüya ve burç yorumları geleneksel inanış ve kültürel birikime dayanır; kesin bilgi ya da kehanet değildir.</p>
 </div></footer>
-<script src="${ust}assets/ortak.js"></script>
+<script src="${ust}assets/arama.js?v=${V}"></script>
+<script src="${ust}assets/ortak.js?v=${V}"></script>
 ${betik ? `<script>\n${betik}\n</script>` : ''}
 </body>
 </html>
@@ -136,7 +150,6 @@ yaz('ruya/index.html', sayfa({
   kirinti: [['Rüya Tabirleri', null]],
   govde: `<h1>Rüya Tabirleri</h1>
 <p>Rüyanızda gördüğünüz şeyi aşağıya yazın ya da listeden seçin. Her rüya için genel anlamı, dini ve geleneksel tabirini, farklı durumlara göre yorumunu ve psikolojik açıklamasını bulabilirsiniz.</p>
-<p><input class="ui-input" type="search" placeholder="Rüyanda ne gördün? (ör. yılan, diş, para)" data-liste="hepsi" aria-label="Rüya ara"></p>
 ${ruyaListesi('hepsi', '../')}
 ${reklam('reklam-orta')}
 <h2>Rüya tabiri nedir?</h2>
@@ -275,7 +288,7 @@ yaz('index.html', sayfa({
   hero: `<section class="hero"><div class="wrap">
   <h1>Rüyanda ne gördün?</h1>
   <p>Rüya tabirleri ve burç yorumları.</p>
-  <input class="search" type="search" placeholder="Ör. yılan, diş dökülmesi, para, bebek…" data-liste="ana" aria-label="Rüya ara">
+  ${araKutusu()}
 </div></section>`,
   govde: `<h2 style="margin-top:6px">Rüya tabirleri</h2>
 ${ruyaListesi('ana', '', ruyalar)}

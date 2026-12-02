@@ -1,4 +1,4 @@
-// Rüya araması: data-liste="liste-id" olan kutuya yazılanlara göre listeyi süzer.
+// Rüya araması: her sayfadaki arama kutusu. ARAMA dizisi assets/arama.js içindedir.
 // Türkçe karakter olmadan yazılanı ("yilan"), ekli kelimeleri ("kediler")
 // ve cümleleri ("rüyamda ölmüş annemi gördüm") de anlar.
 (function () {
@@ -7,41 +7,53 @@
     'cok', 'ben', 'benim', 'beni', 'olmak', 'oldu', 'oldum', 'olan', 'icinde'];
   function norm(s) {
     return s.toLocaleLowerCase('tr')
-      .replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u')
+      .replace(/ı/g, 'i').replace(/i̇/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u')
       .replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/â/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u')
       .replace(/[^a-z0-9]+/g, ' ').trim();
   }
   function kelimeler(q) {
     return norm(q).split(' ').filter(function (w) { return w.length >= 2 && DOLGU.indexOf(w) === -1; });
   }
-  // Kelimenin kökü: ilk 4 harf (Türkçe ekleri atmak için yeterli ve basit bir yaklaşım)
-  function eslesir(w, hayWords) {
+  // Kelimenin kökü: ilk 4 harf (Türkçe ekleri atmak için basit bir yaklaşım)
+  function eslesir(w, hay) {
     var kok = w.slice(0, Math.min(w.length, 4));
-    for (var i = 0; i < hayWords.length; i++) if (hayWords[i].indexOf(kok) === 0) return true;
+    for (var i = 0; i < hay.length; i++) if (hay[i].indexOf(kok) === 0) return true;
     return false;
   }
-  document.querySelectorAll('[data-liste]').forEach(function (kutu) {
-    var liste = document.getElementById(kutu.dataset.liste);
-    var bos = document.getElementById(kutu.dataset.liste + '-bos');
-    var ogeler = Array.prototype.map.call(liste.querySelectorAll('a'), function (a) {
-      return { a: a, hay: norm(a.textContent + ' ' + (a.dataset.k || '')).split(' ') };
-    });
-    function suz() {
-      var ws = kelimeler(kutu.value);
-      var tumu = ogeler.filter(function (o) { return ws.every(function (w) { return eslesir(w, o.hay); }); });
-      // Hiçbiri tüm kelimelerle eşleşmezse, en az bir kelimesi tutanları göster
-      var sonuc = tumu.length ? tumu : ogeler.filter(function (o) { return ws.some(function (w) { return eslesir(w, o.hay); }); });
-      if (!ws.length) sonuc = ogeler;
-      ogeler.forEach(function (o) { o.a.hidden = sonuc.indexOf(o) === -1; });
-      if (bos) bos.hidden = sonuc.length !== 0 || !kutu.value.trim();
-      return sonuc;
+  var dizin = (window.ARAMA || []).map(function (r) { return { r: r, hay: norm(r.b + ' ' + r.k).split(' ') }; });
+  function ara(q) {
+    var ws = kelimeler(q);
+    if (!ws.length) return [];
+    var tum = dizin.filter(function (o) { return ws.every(function (w) { return eslesir(w, o.hay); }); });
+    if (!tum.length) tum = dizin.filter(function (o) { return ws.some(function (w) { return eslesir(w, o.hay); }); });
+    return tum.map(function (o) { return o.r; });
+  }
+  function kacis(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  var kok = document.body.getAttribute('data-kok') || '';
+
+  document.querySelectorAll('[data-ara]').forEach(function (form) {
+    var kutu = form.querySelector('input');
+    var alan = form.querySelector('.ara-sonuc');
+    function goster(zorla) {
+      var q = kutu.value.trim();
+      if (!q) { alan.hidden = true; alan.innerHTML = ''; return []; }
+      var s = ara(q);
+      if (s.length) {
+        alan.innerHTML = '<div class="ara-baslik">' + s.length + ' sonuç bulundu</div>' +
+          s.slice(0, 10).map(function (r) { return '<a href="' + kok + r.u + '">' + kacis(r.b) + ' →</a>'; }).join('');
+      } else if (zorla || q.length >= 3) {
+        alan.innerHTML = '<div class="ara-baslik">"' + kacis(q) + '" için sonuç bulunamadı.</div>' +
+          '<p>Bu rüya henüz sitede yok; yeni rüyalar sürekli ekleniyor. Tek kelimeyle aramayı deneyin (ör. yılan, köpek, para) ya da <a href="' + kok + 'ruya/">tüm rüyalara göz atın</a>.</p>';
+      } else { alan.hidden = true; return s; }
+      alan.hidden = false;
+      return s;
     }
-    kutu.addEventListener('input', suz);
-    kutu.addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter') return;
+    kutu.addEventListener('input', function () { goster(false); });
+    form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var s = suz();
-      if (s.length) location.href = s[0].a.href;
+      var s = goster(true);
+      if (s.length === 1) location.href = kok + s[0].u;
+      else if (s.length) { kutu.blur(); alan.scrollIntoView({ block: 'nearest' }); }
     });
   });
 })();
