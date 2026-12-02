@@ -9,7 +9,7 @@ const BASE = 'https://ersinbahadir276-design.github.io/ersin.github.io/rehber/';
 const SITE = 'Rüya ve Burç Rehberi';
 
 const ruyalar = [
-  ...require('./ruyalar-1.js'), ...require('./ruyalar-2.js'), ...require('./ruyalar-3.js'), ...require('./ruyalar-4.js'), ...require('./ruyalar-5.js'), ...require('./ruyalar-6.js'), ...require('./ruyalar-7.js')
+  ...require('./ruyalar-1.js'), ...require('./ruyalar-2.js'), ...require('./ruyalar-3.js'), ...require('./ruyalar-4.js'), ...require('./ruyalar-5.js'), ...require('./ruyalar-6.js'), ...require('./ruyalar-7.js'), ...require('./ruyalar-8.js')
 ].map((r, i) => ({ ...r, sira: i, baslik: r.baslik || `Rüyada ${r.ad} Görmek` }))
  .sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
 
@@ -19,12 +19,12 @@ const KATEGORILER = [
     ruyalar: ['yilan', 'kopek', 'kedi', 'orumcek', 'akrep', 'kurt', 'fare', 'balik', 'at', 'aslan', 'bit', 'hamambocegi', 'kus', 'tavuk', 'inek', 'koyun', 'tilki', 'ayi', 'maymun', 'kaplumbaga', 'kertenkele', 'timsah', 'ari', 'karinca', 'kelebek', 'leylek', 'kartal', 'baykus', 'karga', 'ordek', 'tavsan', 'geyik', 'deve', 'esek', 'keci', 'domuz', 'fil', 'zurafa', 'kaplan', 'yarasa', 'kopekbaligi', 'sinek', 'solucan', 'kene', 'salyangoz'] },
   { slug: 'insanlar-ve-olaylar', ad: 'İnsanlar ve Olaylar', ozet: 'Ölmüş birini görmek, evlenmek, hamilelik, kavga, düşmek ve hayattaki olaylarla ilgili rüyalar.',
     ruyalar: ['olmus-birini', 'bebek', 'eski-sevgiliyi', 'hamile', 'dogum', 'olmek', 'cenaze', 'aglamak', 'gelinlik', 'evlenmek', 'kavga', 'kaza', 'ucmak', 'dusmek', 'okul', 'namaz', 'kovalanmak', 'aldatilmak', 'bosanmak', 'anneyi', 'babayi', 'kardes', 'hirsiz', 'kabe', 'kuran'] },
-  { slug: 'doga-ve-hava', ad: 'Doğa ve Hava', ozet: 'Su, deniz, yağmur, kar, yangın ve deprem rüyalarının anlamları.',
-    ruyalar: ['su', 'deniz', 'yagmur', 'kar', 'yangin', 'deprem'] },
+  { slug: 'doga-ve-hava', ad: 'Doğa ve Gökyüzü', ozet: 'Su, deniz, yağmur, dağ, ağaç, çiçek, ay, güneş ve yıldız rüyalarının anlamları.',
+    ruyalar: ['su', 'deniz', 'yagmur', 'kar', 'yangin', 'deprem', 'dag', 'orman', 'agac', 'cicek', 'gul', 'ay', 'gunes', 'yildiz', 'simsek', 'gokkusagi'] },
   { slug: 'esyalar-ve-mekanlar', ad: 'Eşyalar ve Mekânlar', ozet: 'Para, altın, ev, araba, hastane ve yiyeceklerle ilgili rüyalar.',
-    ruyalar: ['para', 'altin', 'ev', 'araba', 'ayakkabi', 'hastane', 'ekmek', 'yumurta', 'yuzuk', 'ayna', 'merdiven', 'mezarlik', 'uzum', 'karpuz'] },
-  { slug: 'vucut-ve-saglik', ad: 'Vücut ve Sağlık', ozet: 'Diş dökülmesi, kan ve saç rüyalarının anlamları.',
-    ruyalar: ['dis', 'kan', 'sac'] }
+    ruyalar: ['para', 'altin', 'ev', 'araba', 'ayakkabi', 'hastane', 'ekmek', 'yumurta', 'yuzuk', 'ayna', 'merdiven', 'mezarlik', 'uzum', 'karpuz', 'anahtar', 'kapi', 'telefon', 'canta', 'saat', 'bal', 'sut', 'elma'] },
+  { slug: 'vucut-ve-saglik', ad: 'Vücut ve Sağlık', ozet: 'Diş dökülmesi, kan, saç, göz ve tırnak rüyalarının anlamları.',
+    ruyalar: ['dis', 'kan', 'sac', 'goz', 'tirnak'] }
 ];
 // Kısa adları gerçek rüyalarla eşleştir ve her rüyanın bir kategorisi olduğunu kontrol et
 for (const k of KATEGORILER) {
@@ -106,6 +106,8 @@ ${jsonld}
       <div class="acilir-icerik">
 ${burclar.map(b => `        <a href="${ust}burc/${b.slug}/">${b.ad}</a>`).join('\n')}
         <a class="tumu" href="${ust}burc/">Tüm burçlar →</a>
+        <a class="tumu ek" href="${ust}burc/yukselen/">Yükselen burç hesapla →</a>
+        <a class="tumu ek" href="${ust}test/burc-enerjisi/">Burç enerjisi testi →</a>
       </div>
     </details>
     <a href="${ust}burc/uyum/">Burç Uyumu</a>
@@ -380,12 +382,127 @@ ${sorular.map(q => `  <a href="${q.slug}/"><b>${q.soru}</b><span>${q.ozet}</span
 </div>`
 }));
 
+// ------------------------------------------------------------ YÜKSELEN BURÇ
+const sehirler = require('./sehirler.js');
+const BURC_ADLARI = burclar.map(b => b.ad);
+yaz('burc/yukselen/index.html', sayfa({
+  yol: 'burc/yukselen/', baslik: `Yükselen Burç Hesaplama – Doğum Saatine Göre | ${SITE}`,
+  aciklama: 'Doğum tarihi, saati ve doğduğunuz şehre göre yükselen burcunuzu hesaplayın. Türkiye\'nin 81 ili ve geçmiş yıllardaki yaz saati uygulamaları dahil.',
+  kirinti: [['Burçlar', 'burc/'], ['Yükselen Burç', null]],
+  ekJs: ['yukselen.js'],
+  govde: `<h1>Yükselen Burç Hesaplama</h1>
+<p>Yükselen burç, doğduğunuz anda doğu ufkunda yükselen burçtur. Güneş burcunuzu yalnızca doğum gününüz belirlerken, yükselen burcunuz için <b>doğum saatiniz ve doğduğunuz yer</b> gerekir.</p>
+<div class="card ui">
+  <form id="yf" class="grid2">
+    <div><label for="yt">Doğum tarihi</label><input id="yt" type="date" value="1995-06-15" required></div>
+    <div><label for="ys">Doğum saati</label><input id="ys" type="time" value="12:00" required></div>
+    <div style="grid-column:1/-1"><label for="yc">Doğduğunuz il</label><select id="yc">${sehirler.map(([ad, en, bo]) => `<option value="${en},${bo}"${ad === 'İstanbul' ? ' selected' : ''}>${ad}</option>`).join('')}</select></div>
+    <div style="grid-column:1/-1"><button class="dugme" type="submit">Yükselen burcumu hesapla</button></div>
+  </form>
+  <div class="result" id="ysonuc" hidden></div>
+</div>
+${reklam('reklam-orta')}
+<h2>Yükselen burç nedir?</h2>
+<p>Dünya kendi ekseni etrafında döndüğü için, gün boyunca yaklaşık her iki saatte bir farklı bir burç doğu ufkunda yükselir. Doğduğunuz anda doğu ufkunda hangi burç varsa, o sizin yükselen burcunuzdur. Astrolojide yükselen burcun; kişinin dışarıya nasıl göründüğünü, ilk izlenimini ve hayata yaklaşımını temsil ettiği kabul edilir.</p>
+<h2>Nasıl hesaplanır?</h2>
+<p>Hesaplama, doğum anının evrensel saate çevrilmesiyle başlar. Türkiye geçmişte farklı yıllarda yaz saati uyguladığı için bu adım önemlidir; araç bu değişiklikleri otomatik olarak hesaba katar. Ardından doğum yerinizin boylamına göre yerel yıldız zamanı bulunur ve enleminizle birlikte doğu ufkundaki burç derecesi hesaplanır.</p>
+<p>Sonuç astronomik olarak doğrudur; ancak doğum saatiniz birkaç dakika farklıysa ve sonuç iki burcun sınırına yakınsa yükselen burcunuz değişebilir. Araç böyle durumlarda sizi uyarır.</p>
+<p class="note">Astroloji bilimsel olarak kanıtlanmış bir yöntem değildir; yorumlar eğlence ve kendini tanıma amacıyla okunmalıdır. Burada yapılan gökyüzü hesabı ise astronomik olarak doğrudur.</p>`,
+  betik: `${burcVeri}
+var BURC_ADLARI = ${JSON.stringify(BURC_ADLARI)};
+var BURC_SLUG = ${JSON.stringify(burclar.map(b => b.slug))};
+document.getElementById('yf').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var t = document.getElementById('yt').value.split('-').map(Number), s = document.getElementById('ys').value.split(':').map(Number);
+  var k = document.getElementById('yc').value.split(',').map(Number), alan = document.getElementById('ysonuc');
+  if (t.length < 3 || s.length < 2 || !t[0]) return;
+  var r = Yukselen.hesapla(t[0], t[1], t[2], s[0], s[1], k[0], k[1]);
+  var gunes = burcBul(t[1], t[2]);
+  var sinir = r.burcIci < 1.5 ? BURC_ADLARI[(r.burc + 11) % 12] : r.burcIci > 28.5 ? BURC_ADLARI[(r.burc + 1) % 12] : null;
+  alan.hidden = false;
+  alan.innerHTML = '<div class="label">Yükselen burcunuz</div><div class="score">' + BURC_ADLARI[r.burc] + '</div>' +
+    '<p>' + BURC_ADLARI[r.burc] + ' burcunun ' + (Math.floor(r.burcIci) + 1) + '. derecesi' + (gunes ? ' · Güneş burcunuz: <b>' + gunes.ad + '</b>' : '') + '</p>' +
+    (sinir ? '<p><b>Not:</b> Sonuç iki burcun sınırına çok yakın. Doğum saatiniz birkaç dakika farklıysa yükselen burcunuz <b>' + sinir + '</b> olabilir.</p>' : '') +
+    '<p><a href="../' + BURC_SLUG[r.burc] + '/">' + BURC_ADLARI[r.burc] + ' burcunun özelliklerini oku →</a></p>' +
+    '<button type="button" class="dugme-cerceve" id="ypaylas">Sonucu paylaş</button>';
+  document.getElementById('ypaylas').onclick = function () {
+    var metin = 'Yükselen burcum ' + BURC_ADLARI[r.burc] + '! Seninki ne? ' + location.href;
+    if (navigator.share) navigator.share({ title: 'Yükselen burcum', text: metin }).catch(function () {});
+    else window.open('https://wa.me/?text=' + encodeURIComponent(metin), '_blank', 'noopener');
+  };
+});`
+}));
+
+// ------------------------------------------------------------ TEST: BURÇ ENERJİSİ
+// Her cevap bir elemente puan verir: A = Ateş, T = Toprak, H = Hava, S = Su
+const TEST = [
+  ['Bir hafta sonu planı yaparken…', [['A', 'Yeni ve heyecanlı bir şey denerim.'], ['T', 'Önceden planlarım, sürprizi pek sevmem.'], ['H', 'Arkadaşlarla buluşup sohbet ederim.'], ['S', 'Evde, sevdiklerimle sakin vakit geçiririm.']]],
+  ['Bir sorunla karşılaştığında ilk ne yaparsın?', [['A', 'Hemen harekete geçerim.'], ['T', 'Adım adım, mantıklı bir plan yaparım.'], ['H', 'Farklı fikirler toplar, konuşurum.'], ['S', 'Önce ne hissettiğimi anlamaya çalışırım.']]],
+  ['Arkadaşların seni nasıl tanımlar?', [['A', 'Cesur ve enerjik.'], ['T', 'Güvenilir ve sağlam.'], ['H', 'Eğlenceli ve meraklı.'], ['S', 'Anlayışlı ve duygusal.']]],
+  ['En çok neyden sıkılırsın?', [['A', 'Hareketsizlik ve beklemekten.'], ['T', 'Düzensizlik ve belirsizlikten.'], ['H', 'Tekdüzelik ve rutinden.'], ['S', 'Soğuk ve duygusuz ortamlardan.']]],
+  ['Hayalindeki tatil hangisi?', [['A', 'Macera dolu bir doğa gezisi.'], ['T', 'Konforlu, her şeyi düşünülmüş bir otel.'], ['H', 'Yeni şehirler, müzeler, yeni insanlar.'], ['S', 'Deniz kenarında huzurlu bir kaçamak.']]],
+  ['Bir tartışmada genelde…', [['A', 'Fikrimi açıkça ve hızlıca söylerim.'], ['T', 'Sakin kalır, gerçeklere bakarım.'], ['H', 'Her iki tarafı da dinler, orta yol ararım.'], ['S', 'Kırılırım ama belli etmemeye çalışırım.']]],
+  ['Seni en iyi anlatan kelime?', [['A', 'Tutku'], ['T', 'Kararlılık'], ['H', 'Özgürlük'], ['S', 'Sezgi']]],
+  ['Bir hediye seçerken…', [['A', 'Heyecan verici, sıra dışı bir şey alırım.'], ['T', 'İşe yarayacak, kaliteli bir şey alırım.'], ['H', 'Kitap, bilet gibi ilginç bir deneyim alırım.'], ['S', 'Anlamı olan, kişisel bir şey hazırlarım.']]]
+];
+const ELEMENT = {
+  A: { ad: 'Ateş', burclar: ['koc-burcu', 'aslan-burcu', 'yay-burcu'], metin: 'Enerjin yüksek, cesursun ve harekete geçmeyi seviyorsun. Heyecan, macera ve yeni başlangıçlar seni canlı tutuyor. Bazen sabırsız olabilsen de, çevrene ilham veren biri olduğun kesin.' },
+  T: { ad: 'Toprak', burclar: ['boga-burcu', 'basak-burcu', 'oglak-burcu'], metin: 'Ayakların yere sağlam basıyor. Güvenilir, sabırlı ve pratiksin; söz verdiğinde tutarsın. Düzen ve istikrar sana huzur veriyor; insanlar zor zamanlarda sana yaslanıyor.' },
+  H: { ad: 'Hava', burclar: ['ikizler-burcu', 'terazi-burcu', 'kova-burcu'], metin: 'Meraklı, sosyal ve fikir dolusun. Yeni insanlar, yeni bilgiler ve iyi bir sohbet seni besliyor. Özgürlüğüne düşkünsün ve olaylara farklı açılardan bakabiliyorsun.' },
+  S: { ad: 'Su', burclar: ['yengec-burcu', 'akrep-burcu', 'balik-burcu'], metin: 'Duyguların derin, sezgilerin güçlü. İnsanları kolayca anlıyor, sevdiklerine bağlılıkla yaklaşıyorsun. Hassas bir kalbin var ve bu seni hem şefkatli hem de güçlü kılıyor.' }
+};
+const elementVeri = Object.fromEntries(Object.entries(ELEMENT).map(([k, v]) => [k, { ad: v.ad, metin: v.metin, burclar: v.burclar.map(sl => ({ sl, ad: burcMap[sl].ad })) }]));
+yaz('test/burc-enerjisi/index.html', sayfa({
+  yol: 'test/burc-enerjisi/', baslik: `Hangi Burcun Enerjisine Sahipsin? Test | ${SITE}`,
+  aciklama: '8 soruluk eğlenceli test: Ateş, Toprak, Hava ya da Su… Hangi burç elementinin enerjisini taşıyorsun? Sonucunu arkadaşlarınla paylaş.',
+  kirinti: [['Burçlar', 'burc/'], ['Burç Enerjisi Testi', null]],
+  govde: `<h1>Hangi Burcun Enerjisine Sahipsin?</h1>
+<p>8 kısa soruyu cevapla, kişiliğinin hangi burç elementine (Ateş, Toprak, Hava, Su) daha yakın olduğunu öğren. Doğum tarihine göre burcun ne olursa olsun, sonuç seni şaşırtabilir.</p>
+<form id="test" class="test">
+${TEST.map(([soru, cevaplar], i) => `<fieldset class="card"><legend><b>${i + 1}.</b> ${soru}</legend>
+${cevaplar.map(([el, c]) => `  <label class="secenek"><input type="radio" name="s${i}" value="${el}"> ${c}</label>`).join('\n')}
+</fieldset>`).join('\n')}
+<button class="dugme" type="submit">Sonucumu göster</button>
+<p class="test-uyari" id="testUyari" hidden>Lütfen tüm soruları cevapla.</p>
+</form>
+<div class="result" id="testSonuc" hidden></div>
+${reklam('reklam-orta')}
+<p class="note">Bu test eğlence amaçlıdır; bilimsel bir kişilik testi değildir. Cevapların hiçbir yere gönderilmez.</p>`,
+  betik: `var ELEMENT = ${JSON.stringify(elementVeri)};
+var SORU_SAYISI = ${TEST.length};
+document.getElementById('test').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var puan = { A: 0, T: 0, H: 0, S: 0 }, eksik = 0;
+  for (var i = 0; i < SORU_SAYISI; i++) { var c = document.querySelector('input[name=s' + i + ']:checked'); if (c) puan[c.value]++; else eksik++; }
+  document.getElementById('testUyari').hidden = !eksik;
+  if (eksik) return;
+  var sira = Object.keys(puan).sort(function (a, b) { return puan[b] - puan[a]; });
+  var el = ELEMENT[sira[0]], ikinci = ELEMENT[sira[1]];
+  var alan = document.getElementById('testSonuc'); alan.hidden = false;
+  alan.innerHTML = '<div class="label">Senin enerjin</div><div class="score">' + el.ad + '</div>' +
+    '<p>' + el.metin + '</p>' +
+    '<p>Bu enerjiyi taşıyan burçlar: ' + el.burclar.map(function (b) { return '<a href="../../burc/' + b.sl + '/">' + b.ad + '</a>'; }).join(', ') + '</p>' +
+    (puan[sira[1]] > 0 ? '<p>İkinci güçlü enerjin: <b>' + ikinci.ad + '</b> (' + puan[sira[1]] + '/' + SORU_SAYISI + ')</p>' : '') +
+    '<button type="button" class="dugme-cerceve" id="tpaylas">Sonucumu paylaş</button>';
+  alan.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.getElementById('tpaylas').onclick = function () {
+    var metin = 'Burç enerjim: ' + el.ad + '! Sen hangisisin? Testi çöz: ' + location.href;
+    if (navigator.share) navigator.share({ title: 'Burç enerjim', text: metin }).catch(function () {});
+    else window.open('https://wa.me/?text=' + encodeURIComponent(metin), '_blank', 'noopener');
+  };
+});`
+}));
+
 // ------------------------------------------------------------ ANA SAYFA (akış)
 const kisaOzet = t => { const c = t.split(/[;.]/)[0]; return c.length > 150 ? c.slice(0, 148).replace(/\s+\S*$/, '') + '…' : c + '.'; };
 const gonderiler = [];
 const ruyaSirali = [...ruyalar].sort((a, b) => b.sira - a.sira);
 const burcSirali = [...burclar];
 const soruSirali = [...sorular];
+gonderiler.push({ tip: 'burc', etiket: 'Yeni araç', etiketUrl: 'burc/yukselen/', tur: 'Burç', baslik: 'Yükselen burcun ne? Doğum saatine göre hemen hesapla',
+  ozet: 'Doğum tarihin, saatin ve doğduğun ili seç; yükselen burcunu astronomik hesapla bul. Türkiye\'nin eski yaz saati uygulamaları dahil.', url: 'burc/yukselen/', alt: '81 il, anında sonuç' });
+gonderiler.push({ tip: 'burc', etiket: 'Test', etiketUrl: 'test/burc-enerjisi/', tur: 'Eğlence', baslik: 'Hangi burcun enerjisine sahipsin? 8 soruluk test',
+  ozet: 'Ateş, Toprak, Hava ya da Su… Kişiliğin hangi burç elementine yakın? Sonucunu arkadaşlarınla paylaş.', url: 'test/burc-enerjisi/', alt: '8 soru · 1 dakika' });
 // Akış sırası: en yeni rüyalar; her 3 rüyada bir soru-cevap, her 4 rüyada bir burç
 ruyaSirali.forEach((r, i) => {
   gonderiler.push({ tip: 'ruya', etiket: r.kategori.ad, etiketUrl: `ruya/kategori/${r.kategori.slug}/`, tur: 'Rüya tabiri',
@@ -430,6 +547,21 @@ ${gonderiler.map(kart).join('\n')}
   <button type="button" class="dugme-cerceve" id="dahaFazla">Daha fazla göster</button>
 </div>
 <aside class="yan">
+  <div class="card bugun" id="bugun">
+    <h2 style="margin-top:0">Bugün</h2>
+    <p class="b-tarih" id="bTarih"></p>
+    <div class="b-ay"><span class="ay-sekil" id="aySekil" aria-hidden="true"></span><div><b id="ayAd">Ay evresi</b><small id="ayDetay"></small></div></div>
+    <div class="b-ruya"><small>Günün rüyası</small><a id="gunRuya" href="ruya/"></a><span id="gunRuyaOzet"></span></div>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0">Araçlar</h2>
+    <ul class="yan-liste">
+      <li><a href="burc/yukselen/">Yükselen burç hesapla</a><span>Yeni</span></li>
+      <li><a href="test/burc-enerjisi/">Burç enerjisi testi</a><span>Yeni</span></li>
+      <li><a href="burc/uyum/">Burç uyumu</a><span></span></li>
+      <li><a href="burc/#burcum-ne">Burcum ne?</a><span></span></li>
+    </ul>
+  </div>
   ${burcumNe}
   <div class="card ui">
     <h2 style="margin-top:0">Burç uyumu</h2>
@@ -477,7 +609,7 @@ yaz('gizlilik/index.html', sayfa({
 
 // ------------------------------------------------------------ SITEMAP
 const bugun = new Date().toISOString().slice(0, 10);
-const urller = ['', 'ruya/', ...KATEGORILER.map(k => `ruya/kategori/${k.slug}/`), ...ruyalar.map(r => `ruya/${r.slug}/`), 'burc/', 'burc/uyum/', 'soru/', ...sorular.map(q => `soru/${q.slug}/`), ...burclar.map(b => `burc/${b.slug}/`), 'hakkinda/', 'gizlilik/'];
+const urller = ['', 'ruya/', ...KATEGORILER.map(k => `ruya/kategori/${k.slug}/`), ...ruyalar.map(r => `ruya/${r.slug}/`), 'burc/', 'burc/uyum/', 'burc/yukselen/', 'test/burc-enerjisi/', 'soru/', ...sorular.map(q => `soru/${q.slug}/`), ...burclar.map(b => `burc/${b.slug}/`), 'hakkinda/', 'gizlilik/'];
 yaz('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urller.map(u => `  <url><loc>${BASE}${u}</loc><lastmod>${bugun}</lastmod></url>`).join('\n')}

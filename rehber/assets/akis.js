@@ -139,3 +139,38 @@
   kaydetDugmeleri();
   ciz();
 })();
+
+// ---- "Bugün" kartı: tarih, ay evresi (yaklaşık astronomik hesap) ve her gün değişen günün rüyası
+(function () {
+  var kart = document.getElementById('bugun');
+  if (!kart) return;
+  var simdi = new Date();
+  document.getElementById('bTarih').textContent = simdi.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Istanbul' });
+
+  // Ay evresi: bilinen bir yeni aydan (6 Ocak 2000, 18:14 UTC) bu yana geçen süre / ortalama kavuşum ayı
+  var SINODIK = 29.530588853, REF = Date.UTC(2000, 0, 6, 18, 14);
+  var yas = (((simdi.getTime() - REF) / 864e5) % SINODIK + SINODIK) % SINODIK;
+  var aydinlik = Math.round((1 - Math.cos(2 * Math.PI * yas / SINODIK)) / 2 * 100);
+  var EVRE = [[1.85, 'Yeni Ay'], [5.54, 'Hilal (büyüyen)'], [9.23, 'İlk Dördün'], [12.92, 'Şişkin Ay (büyüyen)'], [16.61, 'Dolunay'],
+              [20.30, 'Şişkin Ay (küçülen)'], [23.99, 'Son Dördün'], [27.68, 'Hilal (küçülen)'], [99, 'Yeni Ay']];
+  var ad = EVRE.find(function (e) { return yas < e[0]; })[1];
+  var dolunayaKalan = (14.765 - yas + SINODIK) % SINODIK;
+  var dolunay = new Date(simdi.getTime() + dolunayaKalan * 864e5);
+  document.getElementById('ayAd').textContent = ad;
+  document.getElementById('ayDetay').textContent = 'Ayın yaklaşık %' + aydinlik + '\'i aydınlık · ' +
+    (dolunayaKalan < 1 ? 'Dolunay bugün' : 'Sonraki dolunay: ' + dolunay.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' }));
+  // Ay şekli: aydınlık kısmı CSS ile çizilir (büyüyende sağ, küçülende sol taraf aydınlık)
+  var sekil = document.getElementById('aySekil');
+  sekil.style.setProperty('--kaydir', aydinlik + '%');
+  sekil.classList.toggle('kuculen', yas >= SINODIK / 2);
+
+  // Günün rüyası: tarihe göre her gün değişir (herkes aynı gün aynı rüyayı görür)
+  var ruyalar = window.YORUM || [];
+  if (ruyalar.length) {
+    var gun = Math.floor((simdi.getTime() + 3 * 3600e3) / 864e5);
+    var r = ruyalar[(gun * 37) % ruyalar.length];
+    var a = document.getElementById('gunRuya');
+    a.textContent = r.a; a.href = r.u;
+    document.getElementById('gunRuyaOzet').textContent = r.o.split(/[;]/)[0];
+  }
+})();
