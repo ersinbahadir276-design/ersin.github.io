@@ -39,6 +39,10 @@ const kategorisiz = ruyalar.filter(r => !r.kategori).map(r => r.slug);
 if (kategorisiz.length) throw new Error('Kategorisi olmayan rüyalar: ' + kategorisiz.join(', '));
 const burclar = require('./burclar.js');
 const sorular = require('./sorular.js');
+const BUGUN = new Date().toISOString().slice(0, 10);
+const YAYINCI = { '@type': 'Organization', name: 'Rüya ve Burç Rehberi', url: 'https://ersinbahadir276-design.github.io/ersin.github.io/rehber/' };
+const makale = (baslik, aciklama, yol) => ({ '@type': 'Article', headline: baslik, description: aciklama.replace(/<[^>]+>/g, ''), inLanguage: 'tr',
+  mainEntityOfPage: 'https://ersinbahadir276-design.github.io/ersin.github.io/rehber/' + yol, dateModified: BUGUN, author: YAYINCI, publisher: YAYINCI });
 
 const ruyaMap = Object.fromEntries(ruyalar.map(r => [r.slug, r]));
 const burcMap = Object.fromEntries(burclar.map(b => [b.slug, b]));
@@ -65,7 +69,7 @@ const yorumJs = 'var YORUM = ' + JSON.stringify(ruyalar.map(r => ({ u: 'ruya/' +
 fs.writeFileSync(path.join(ROOT, 'assets/yorum.js'), yorumJs);
 const V = crypto.createHash('md5').update(aramaJs + yorumJs + fs.readFileSync(path.join(ROOT, 'assets/akis.js')) + fs.readFileSync(path.join(ROOT, 'assets/ortak.js')) + fs.readFileSync(path.join(ROOT, 'assets/style.css'))).digest('hex').slice(0, 8);
 
-function sayfa({ yol, baslik, aciklama, govde, hero = '', betik = '', kirinti = [], ekJs = [], govdeSinif = '' }) {
+function sayfa({ yol, baslik, aciklama, govde, hero = '', betik = '', kirinti = [], ekJs = [], govdeSinif = '', ld = null }) {
   const derinlik = yol ? yol.split('/').filter(Boolean).length : 0;
   const ust = '../'.repeat(derinlik);
   const url = BASE + yol;
@@ -76,6 +80,8 @@ function sayfa({ yol, baslik, aciklama, govde, hero = '', betik = '', kirinti = 
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
     itemListElement: [['Ana sayfa', ''], ...kirinti].map(([ad, k], i) => ({ '@type': 'ListItem', position: i + 1, name: ad, item: BASE + (k == null ? yol : k) }))
   })}</script>` : '';
+  // Ek yapılandırılmış veri (makale, web sitesi); "<" kaçışı, JSON içinde HTML kapanmasın diye
+  const ekLd = ld ? `\n<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...ld }).replace(/</g, '\\u003c')}</script>` : '';
   return `<!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -92,7 +98,7 @@ function sayfa({ yol, baslik, aciklama, govde, hero = '', betik = '', kirinti = 
 <meta property="og:site_name" content="${SITE}">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌙</text></svg>">
 <link rel="stylesheet" href="${ust}assets/style.css?v=${V}">
-${jsonld}
+${jsonld}${ekLd}
 <!-- REKLAM: Google AdSense onaylanınca verilen <script async src="https://pagead2.googlesyndication.com/..."> kodunu buraya yapıştırın. -->
 </head>
 <body data-kok="${ust}">
@@ -183,7 +189,7 @@ ${ilgili.length ? `<h2>Benzer rüyalar</h2>\n${ruyaListesi('ilgili', '../../', i
 <p><a href="../">Rüya tabirleri listesine dön →</a></p>`;
   yaz(yol + 'index.html', sayfa({
     yol, baslik: `${r.baslik} Ne Demek? Anlamı ve Tabiri | ${SITE}`,
-    aciklama: r.ozet, govde,
+    aciklama: r.ozet, govde, ld: makale(`${r.baslik} Ne Anlama Gelir?`, r.ozet, yol),
     kirinti: [['Rüya Tabirleri', 'ruya/'], [r.baslik, null]]
   }));
 }
@@ -356,7 +362,7 @@ for (const q of sorular) {
   const yol = `soru/${q.slug}/`;
   const ilgili = q.ilgili.map(x => soruLink(x, '../../')).filter(Boolean);
   yaz(yol + 'index.html', sayfa({
-    yol, baslik: `${q.soru} | ${SITE}`, aciklama: q.ozet,
+    yol, baslik: `${q.soru} | ${SITE}`, aciklama: q.ozet, ld: makale(q.soru, q.ozet, yol),
     kirinti: [['Soru-Cevap', 'soru/'], [q.soru, null]],
     govde: `<article>
 <div class="g-ust">${q.konu} · Soru-Cevap</div>
@@ -521,6 +527,7 @@ const kart = g => `<article class="gonderi" data-tip="${g.tip}" data-id="${g.url
 const burcSecenek = burclar.map(b => `<option value="${b.slug}">${b.ad}</option>`).join('');
 yaz('index.html', sayfa({
   yol: '', baslik: `Rüya Tabirleri, Burç Yorumları ve Soru-Cevap – ${SITE}`,
+  ld: { '@type': 'WebSite', name: SITE, url: BASE, inLanguage: 'tr', description: 'Rüya tabirleri, burç yorumları, yükselen burç hesaplama ve burç uyumu.' },
   aciklama: `Rüyanı anlat, yorumunu hemen gör. ${ruyalar.length} rüyanın anlamı, 12 burcun özellikleri, burç uyumu ve merak edilen soruların cevapları.`,
   govdeSinif: 'akis-sayfa', ekJs: ['yorum.js', 'akis.js'],
   govde: `<div class="akis-duzen">
