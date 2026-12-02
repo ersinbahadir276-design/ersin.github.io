@@ -50,3 +50,4 @@ Hedef: 3 ayda ~200, 6 ayda ~400 rüya.
 - 2026-12-02: +12 rüya (bit, hamamböceği, kar, evlenmek, kavga, kuş, tavuk, yumurta, ekmek, inek, hastane, okul) → 48 rüya.
 - 2026-12-02: Arama düzeltildi (sonuçlar ekranda gizlenmiyordu); Türkçe karaktersiz, ekli kelime ve cümle araması eklendi.
 - 2026-12-02: +10 hayvan rüyası (koyun, tilki, ayı, maymun, kaplumbağa, kertenkele, timsah, arı, karınca, kelebek) → 58 rüya.
+- 2026-12-02: Arama kutusu yeniden yapıldı: her sayfada, Ara butonlu, sonuçlar kutunun altında; dosyalara sürüm numarası eklendi (eski önbellek sorunu).

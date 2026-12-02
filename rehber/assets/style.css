@@ -50,6 +50,16 @@ p { margin: 0 0 14px; }
 .case:first-child h3 { margin-top: 0; }
 .note { font-size: .88rem; color: var(--muted); border-top: 1px solid var(--line); margin-top: 28px; padding-top: 14px; }
 
+.ara { margin: 0 0 6px; }
+.arabar { padding-top: 14px; }
+.ara-satir { display: flex; gap: 8px; }
+.ara input { flex: 1; min-width: 0; font: inherit; font-size: 1rem; padding: 12px 14px; border: 1px solid var(--muted); border-radius: 8px; background: var(--bg); color: var(--text); }
+.ara input:focus { outline: 2px solid var(--text); outline-offset: 1px; }
+.ara button { font: inherit; font-weight: 600; padding: 0 20px; border: 0; border-radius: 8px; background: var(--text); color: var(--bg); cursor: pointer; }
+.ara-sonuc { margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 14px 10px; background: var(--bg); }
+.ara-baslik { font-size: .85rem; color: var(--muted); padding: 6px 0; }
+.ara-sonuc a { display: block; padding: 9px 0; border-top: 1px solid var(--line); text-decoration: none; font-weight: 600; }
+.ara-sonuc p { margin: 6px 0 0; font-size: .92rem; }
 .search, .ui-input, select, input[type=date] {
   width: 100%; font: inherit; font-size: 1rem; padding: 12px 14px;
   border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text);
