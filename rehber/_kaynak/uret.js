@@ -346,13 +346,8 @@ const kisaOzet = t => { const c = t.split(/[;.]/)[0]; return c.length > 110 ? c.
 yaz('index.html', sayfa({
   yol: '', baslik: `Rüya Tabirleri ve Burç Yorumları – ${SITE}`,
   aciklama: `${ruyalar.length} rüyanın anlamı, 12 burcun özellikleri, burç uyumu ve "burcum ne" aracı. Geleneksel ve psikolojik yorumlarıyla rüya tabirleri.`,
-  hero: `<section class="hero ana-hero"><div class="wrap genis">
-  <h1>Rüyanı yorumla, burcunu keşfet</h1>
-  <p>${ruyalar.length} rüyanın geleneksel ve psikolojik anlamı, 12 burcun özellikleri ve burç uyumu tek yerde.</p>
-  <p class="chips"><span>Çok arananlar:</span>${cokArananlar.map(([ad, sl]) => `<a href="ruya/${sl}/">${ad}</a>`).join('')}</p>
-</div></section>`,
   govde: `<section>
-<div class="bolum-baslik"><h2>Rüya kategorileri</h2><a href="ruya/">Tüm rüyalar →</a></div>
+<div class="bolum-baslik" style="margin-top:8px"><h2>Rüya kategorileri</h2><a href="ruya/">Tüm rüyalar →</a></div>
 <div class="kategoriler">
 ${KATEGORILER.map(k => `  <div class="kategori">
     <a class="k-ad" href="ruya/kategori/${k.slug}/">${k.ad}</a><small>${k.liste.length} rüya</small>
