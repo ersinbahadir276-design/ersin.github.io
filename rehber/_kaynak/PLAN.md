@@ -20,7 +20,11 @@ Kural: Kullanıcı her yazdığında siteye yeni içerik eklenir. Kalite sayıda
 7. Eşyalar ve yerler: hastane, okul, cami, mezarlık, düğün salonu, ayna, saat, anahtar, telefon, çanta, kapı, merdiven, asansör
 8. Dini: Kâbe, Kur'an okumak, ezan, abdest, peygamber görmek (saygılı ve genel ifadelerle)
 
-Hedef: 3 ayda ~200, 6 ayda ~400 rüya.
+Hedef (büyük rüya sitelerinde genelde birkaç bin rüya bulunur):
+- 1. hedef: 300 rüya (en çok aranan semboller)
+- 2. hedef: 1.000 rüya
+- Uzun vadeli hedef: 3.000+ rüya
+Tempo: her mesajda ~20 rüya. Sayı artarken her sayfa özgün ve özenli kalmalı.
 
 ## Aşama 3 – Burç bölümünü büyütmek
 - [ ] Her burç sayfasına yeni bölümler: sağlık, para, aile, arkadaşlık
@@ -56,3 +60,4 @@ Hedef: 3 ayda ~200, 6 ayda ~400 rüya.
 - 2026-12-02: Ana sayfa Reddit tarzı akışa çevrildi: 'Rüyanı anlat' yorumlayıcı, sekmeler, kaydet, paylaş, rüya defteri (localStorage). Menüye Soru-Cevap; 6 soru-cevap yazısı eklendi.
 - Sonraki adım: Firebase kurulursa gerçek kullanıcı soruları/cevapları ve oylama eklenecek.
 - 2026-12-02: +15 rüya (kovalanmak, aldatılmak, boşanmak, anne, baba, kardeş, hırsız, yüzük, ayna, merdiven, mezarlık, Kâbe, Kur'an okumak, üzüm, karpuz) → 73 rüya.
+- 2026-12-02: +20 hayvan rüyası (leylek, kartal, baykuş, karga, ördek, tavşan, geyik, deve, eşek, keçi, domuz, fil, zürafa, kaplan, yarasa, köpekbalığı, sinek, solucan, kene, salyangoz) → 93 rüya. Arama: kısa adlar, tek sonuçta anında özet, çok kelimede her sembol ayrı, eksikler belirtiliyor. Hedef 300 / 1.000 / 3.000+ olarak güncellendi.

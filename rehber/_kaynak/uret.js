@@ -9,14 +9,14 @@ const BASE = 'https://ersinbahadir276-design.github.io/ersin.github.io/rehber/';
 const SITE = 'Rüya ve Burç Rehberi';
 
 const ruyalar = [
-  ...require('./ruyalar-1.js'), ...require('./ruyalar-2.js'), ...require('./ruyalar-3.js'), ...require('./ruyalar-4.js'), ...require('./ruyalar-5.js'), ...require('./ruyalar-6.js')
+  ...require('./ruyalar-1.js'), ...require('./ruyalar-2.js'), ...require('./ruyalar-3.js'), ...require('./ruyalar-4.js'), ...require('./ruyalar-5.js'), ...require('./ruyalar-6.js'), ...require('./ruyalar-7.js')
 ].map((r, i) => ({ ...r, sira: i, baslik: r.baslik || `Rüyada ${r.ad} Görmek` }))
  .sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
 
 // Rüya kategorileri. Yeni rüya eklerken buradaki listelerden birine slug'ını yazın.
 const KATEGORILER = [
   { slug: 'hayvanlar', ad: 'Hayvanlar', ozet: 'Yılan, köpek, kedi, örümcek ve diğer hayvanları rüyada görmenin anlamları.',
-    ruyalar: ['yilan', 'kopek', 'kedi', 'orumcek', 'akrep', 'kurt', 'fare', 'balik', 'at', 'aslan', 'bit', 'hamambocegi', 'kus', 'tavuk', 'inek', 'koyun', 'tilki', 'ayi', 'maymun', 'kaplumbaga', 'kertenkele', 'timsah', 'ari', 'karinca', 'kelebek'] },
+    ruyalar: ['yilan', 'kopek', 'kedi', 'orumcek', 'akrep', 'kurt', 'fare', 'balik', 'at', 'aslan', 'bit', 'hamambocegi', 'kus', 'tavuk', 'inek', 'koyun', 'tilki', 'ayi', 'maymun', 'kaplumbaga', 'kertenkele', 'timsah', 'ari', 'karinca', 'kelebek', 'leylek', 'kartal', 'baykus', 'karga', 'ordek', 'tavsan', 'geyik', 'deve', 'esek', 'keci', 'domuz', 'fil', 'zurafa', 'kaplan', 'yarasa', 'kopekbaligi', 'sinek', 'solucan', 'kene', 'salyangoz'] },
   { slug: 'insanlar-ve-olaylar', ad: 'İnsanlar ve Olaylar', ozet: 'Ölmüş birini görmek, evlenmek, hamilelik, kavga, düşmek ve hayattaki olaylarla ilgili rüyalar.',
     ruyalar: ['olmus-birini', 'bebek', 'eski-sevgiliyi', 'hamile', 'dogum', 'olmek', 'cenaze', 'aglamak', 'gelinlik', 'evlenmek', 'kavga', 'kaza', 'ucmak', 'dusmek', 'okul', 'namaz', 'kovalanmak', 'aldatilmak', 'bosanmak', 'anneyi', 'babayi', 'kardes', 'hirsiz', 'kabe', 'kuran'] },
   { slug: 'doga-ve-hava', ad: 'Doğa ve Hava', ozet: 'Su, deniz, yağmur, kar, yangın ve deprem rüyalarının anlamları.',
@@ -59,7 +59,7 @@ function araKutusu() {
 }
 // Arama dizini (tüm rüyalar) ayrı bir dosyaya yazılır; tarayıcı önbelleği için sürüm numarası eklenir.
 const crypto = require('crypto');
-const aramaJs = 'var ARAMA = ' + JSON.stringify(ruyalar.map(r => ({ b: r.baslik, u: 'ruya/' + r.slug + '/', k: [r.ad, ...r.durumlar.map(d => d[0])].join(' | ') }))) + ';\n';
+const aramaJs = 'var ARAMA = ' + JSON.stringify(ruyalar.map(r => ({ a: r.ad, b: r.baslik, o: r.ozet.split(/[;]/)[0].replace(/\.$/, '') + '.', u: 'ruya/' + r.slug + '/', k: r.durumlar.map(d => d[0]).join(' | ') }))) + ';\n';
 fs.writeFileSync(path.join(ROOT, 'assets/arama.js'), aramaJs);
 const yorumJs = 'var YORUM = ' + JSON.stringify(ruyalar.map(r => ({ u: 'ruya/' + r.slug + '/', b: r.baslik, a: r.ad, o: r.ozet, d: r.durumlar }))) + ';\n';
 fs.writeFileSync(path.join(ROOT, 'assets/yorum.js'), yorumJs);
@@ -138,7 +138,7 @@ const reklam = id => `<!-- REKLAM ALANI: AdSense reklam birimi kodunu bu div'in 
 const anahtar = r => [r.ad, r.baslik, ...r.durumlar.map(d => d[0])].join(' | ');
 function ruyaListesi(id, ust, liste = ruyalar) {
   return `<div class="tools" id="${id}">
-${liste.map(r => `  <a class="tool" href="${ust}ruya/${r.slug}/" data-k="${esc(anahtar(r))}">${r.baslik}</a>`).join('\n')}
+${liste.map(r => `  <a class="tool" href="${ust}ruya/${r.slug}/" data-k="${esc(anahtar(r))}" title="${esc(r.baslik)}">${r.ad}</a>`).join('\n')}
 </div>
 <p class="empty" id="${id}-bos" hidden>Bu rüya henüz sitede yok. Başka bir kelimeyle deneyin (ör. yılan, diş, para); yeni rüyalar sürekli ekleniyor.</p>`;
 }

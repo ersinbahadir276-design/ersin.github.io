@@ -92,7 +92,15 @@ p { margin: 0 0 14px; }
 .ara button { font: inherit; font-weight: 600; padding: 0 20px; border: 0; border-radius: 8px; background: var(--text); color: var(--bg); cursor: pointer; }
 .ara-sonuc { margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 14px 10px; background: var(--bg); }
 .ara-baslik { font-size: .85rem; color: var(--muted); padding: 6px 0; }
-.ara-sonuc a { display: block; padding: 9px 0; border-top: 1px solid var(--line); text-decoration: none; font-weight: 600; }
+.ara-sonuc a { display: block; padding: 9px 0; border-top: 1px solid var(--line); text-decoration: none; }
+.ara-sonuc a b { display: block; font-size: 1rem; }
+.ara-sonuc a span { display: block; color: var(--muted); font-size: .85rem; line-height: 1.45; margin-top: 2px; }
+.ara-sonuc a:hover b { text-decoration: underline; }
+.ara-tek { border-top: 0 !important; }
+.ara-tek b { font-size: 1.15rem !important; }
+.ara-tek span { color: var(--text) !important; font-size: .92rem !important; margin: 4px 0 6px !important; }
+.ara-tek em { font-style: normal; font-weight: 600; font-size: .9rem; }
+.ara-eksik { color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); padding-top: 8px; }
 .ara-sonuc p { margin: 6px 0 0; font-size: .92rem; }
 .search, .ui-input, select, input[type=date] {
   width: 100%; font: inherit; font-size: 1rem; padding: 12px 14px;
@@ -223,3 +231,6 @@ main .akis-sayfa { max-width: 1100px; }
 .g-ilgili { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .g-ilgili a { font-size: .82rem; border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; text-decoration: none; }
 .bos-mesaj { color: var(--muted); padding: 10px 0; }
+
+.ara-benzer { font-size: .85rem; color: var(--muted); margin: 4px 0 2px; }
+.ara-benzer a { display: inline !important; border: 0 !important; padding: 0 !important; text-decoration: underline !important; color: var(--text); }

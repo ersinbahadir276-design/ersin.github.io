@@ -42,14 +42,37 @@
     };
   }
   window.RB = { norm: norm, kelimeler: kelimeler, eslestirici: eslestirici };
-  var dizin = (window.ARAMA || []).map(function (r) { return { r: r, hay: norm(r.b + ' ' + r.k).split(' ') }; });
+  var dizin = (window.ARAMA || []).map(function (r) {
+    return { r: r, ad: norm(r.a).split(' '), hay: norm(r.a + ' ' + r.b + ' ' + r.k).split(' ') };
+  });
+  // Arama: önce tüm kelimeleri içeren rüyalar; yoksa her kelimeyi ayrı ayrı arar
+  // ("yılan … leylek" → iki rüya). Rüyanın adıyla eşleşenler öne gelir.
   function ara(q) {
     var ws = kelimeler(q);
-    if (!ws.length) return [];
+    if (!ws.length) return { s: [], eksik: [] };
     var eslesir = eslestirici(ws, dizin.map(function (o) { return o.hay; }));
+    function sirala(liste) {
+      return liste.map(function (o) {
+        return { o: o, p: ws.filter(function (w) { return eslesir(w, o.ad); }).length };
+      }).sort(function (a, b) { return b.p - a.p; }).map(function (x) { return x.o; });
+    }
     var tum = dizin.filter(function (o) { return ws.every(function (w) { return eslesir(w, o.hay); }); });
-    if (!tum.length) tum = dizin.filter(function (o) { return ws.some(function (w) { return eslesir(w, o.hay); }); });
-    return tum.map(function (o) { return o.r; });
+    if (tum.length) {
+      var sirali = sirala(tum);
+      // Adı yazılanla birebir aynı olan rüya ("köpek" → Köpek, Köpekbalığı değil) öne ve tek kart olarak
+      var tam = sirali.filter(function (o) { return o.ad.join(' ') === ws.join(' ') || (ws.length === 1 && o.ad[0] === ws[0]); });
+      if (tam.length === 1) sirali = tam.concat(sirali.filter(function (o) { return o !== tam[0]; }));
+      return { s: sirali.map(function (o) { return o.r; }), eksik: [], tam: tam.length === 1 };
+    }
+    var s = [], eksik = [];
+    ws.forEach(function (w) {
+      // Önce adında bu kelime geçen rüyalar; yoksa farklı durumlarında geçenler
+      var bul = dizin.filter(function (o) { return eslesir(w, o.ad); });
+      if (!bul.length) bul = dizin.filter(function (o) { return eslesir(w, o.hay); });
+      if (!bul.length && w.length >= 3) eksik.push(w);
+      bul.forEach(function (o) { if (s.indexOf(o.r) === -1) s.push(o.r); });
+    });
+    return { s: s, eksik: eksik };
   }
   function kacis(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   var kok = document.body.getAttribute('data-kok') || '';
@@ -60,13 +83,20 @@
     function goster(zorla) {
       var q = kutu.value.trim();
       if (!q) { alan.hidden = true; alan.innerHTML = ''; return []; }
-      var s = ara(q);
-      if (s.length) {
-        alan.innerHTML = '<div class="ara-baslik">' + s.length + ' sonuç bulundu</div>' +
-          s.slice(0, 10).map(function (r) { return '<a href="' + kok + r.u + '">' + kacis(r.b) + ' →</a>'; }).join('');
+      var sonuc = ara(q), s = sonuc.s;
+      var eksikNot = sonuc.eksik.length
+        ? '<p class="ara-eksik">' + sonuc.eksik.map(function (w) { return '“' + kacis(w) + '”'; }).join(', ') + ' için henüz yorum yok; yeni rüyalar sürekli ekleniyor.</p>' : '';
+      if (s.length === 1 || sonuc.tam) {
+        // Tek ya da tam eşleşen sonuç: yorumun özeti hemen görünsün, benzerleri altta
+        var r = s[0], diger = s.slice(1, 6);
+        alan.innerHTML = '<a class="ara-tek" href="' + kok + r.u + '"><b>' + kacis(r.a) + '</b><span>' + kacis(r.o) + '</span><em>Tüm yorumu oku →</em></a>' +
+          (diger.length ? '<p class="ara-benzer">Benzer: ' + diger.map(function (x) { return '<a href="' + kok + x.u + '">' + kacis(x.a) + '</a>'; }).join(', ') + '</p>' : '') + eksikNot;
+      } else if (s.length) {
+        alan.innerHTML = '<div class="ara-baslik">' + s.length + ' rüya bulundu</div>' +
+          s.slice(0, 10).map(function (r) { return '<a href="' + kok + r.u + '"><b>' + kacis(r.a) + '</b><span>' + kacis(r.o) + '</span></a>'; }).join('') + eksikNot;
       } else if (zorla || q.length >= 3) {
-        alan.innerHTML = '<div class="ara-baslik">"' + kacis(q) + '" için sonuç bulunamadı.</div>' +
-          '<p>Bu rüya henüz sitede yok; yeni rüyalar sürekli ekleniyor. Tek kelimeyle aramayı deneyin (ör. yılan, köpek, para) ya da <a href="' + kok + 'ruya/">tüm rüyalara göz atın</a>.</p>';
+        alan.innerHTML = '<div class="ara-baslik">"' + kacis(q) + '" için henüz yorum yok.</div>' +
+          '<p>Yeni rüyalar sürekli ekleniyor. Tek kelimeyle aramayı deneyin (ör. yılan, köpek, para) ya da <a href="' + kok + 'ruya/">tüm rüyalara göz atın</a>.</p>';
       } else { alan.hidden = true; return s; }
       alan.hidden = false;
       return s;
@@ -75,7 +105,7 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var s = goster(true);
-      if (s.length === 1) location.href = kok + s[0].u;
+      if (s.length === 1 || (s.length && alan.querySelector('.ara-tek'))) location.href = kok + s[0].u;
       else if (s.length) { kutu.blur(); alan.scrollIntoView({ block: 'nearest' }); }
     });
   });
