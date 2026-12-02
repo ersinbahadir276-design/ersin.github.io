@@ -25,12 +25,46 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.7 syst
 a { color: var(--link); }
 .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
 
-header.site { border-bottom: 1px solid var(--line); }
-header.site .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; padding-bottom: 14px; }
-.logo { font-weight: 700; font-size: 1.05rem; text-decoration: none; color: var(--text); }
-header.site nav { white-space: nowrap; }
-header.site nav a { color: var(--muted); text-decoration: none; font-size: .95rem; margin-left: 16px; }
-header.site nav a:hover { color: var(--text); }
+header.site { border-bottom: 1px solid var(--line); background: var(--bg); position: relative; z-index: 20; }
+.ust { max-width: 1100px; display: flex; align-items: center; gap: 22px; padding-top: 12px; padding-bottom: 12px; }
+.logo { font-weight: 700; font-size: 1.05rem; text-decoration: none; color: var(--text); white-space: nowrap; }
+.menu-btn { display: none; }
+.anamenu { display: flex; align-items: center; gap: 18px; flex: 1; font-size: .95rem; }
+.anamenu > a, .acilir summary { color: var(--text); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.anamenu > a:hover, .acilir summary:hover { text-decoration: underline; }
+.acilir { position: relative; }
+.acilir summary { list-style: none; -webkit-tap-highlight-color: transparent; }
+.menu-btn, .anamenu a { -webkit-tap-highlight-color: transparent; }
+.acilir summary::-webkit-details-marker { display: none; }
+.acilir summary::after { content: " ▾"; font-size: .8em; color: var(--muted); }
+.acilir-icerik {
+  position: absolute; top: calc(100% + 12px); left: -14px; width: 320px;
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2px 10px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.08);
+}
+.acilir-icerik a { padding: 6px 0; color: var(--text); text-decoration: none; }
+.acilir-icerik a:hover { text-decoration: underline; }
+.acilir-icerik .tumu { grid-column: 1 / -1; border-top: 1px solid var(--line); margin-top: 4px; padding-top: 8px; font-weight: 600; }
+
+.ust .ara { width: 300px; margin: 0; position: relative; }
+.ust .ara input { padding: 9px 12px; font-size: .95rem; }
+.ust .ara button { padding: 0 14px; }
+.ust .ara-sonuc { position: absolute; right: 0; top: calc(100% + 6px); width: 380px; max-width: calc(100vw - 32px); box-shadow: 0 8px 24px rgba(0,0,0,.08); max-height: 70vh; overflow-y: auto; }
+
+@media (max-width: 1040px) {
+  .ust { flex-wrap: wrap; gap: 10px; }
+  .logo { flex: 1; }
+  .menu-btn { display: block; font: inherit; font-size: .95rem; font-weight: 600; padding: 7px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); cursor: pointer; }
+  .menu-btn::before { content: "☰ "; }
+  .menu-btn[aria-expanded="true"]::before { content: "✕ "; }
+  .anamenu { display: none; order: 3; flex: 0 0 100%; flex-direction: column; align-items: stretch; gap: 0; border-top: 1px solid var(--line); }
+  .anamenu.acik { display: flex; }
+  .anamenu > a, .acilir summary { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .acilir-icerik { position: static; width: auto; box-shadow: none; border: 0; padding: 4px 0 10px 12px; }
+  .ust .ara { order: 4; width: 100%; }
+  .ust .ara-sonuc { position: static; width: auto; max-width: none; box-shadow: none; max-height: none; }
+}
 
 .hero { padding: 36px 0 8px; }
 .hero p { color: var(--muted); margin: 0 0 16px; }

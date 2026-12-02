@@ -58,6 +58,19 @@
   });
 })();
 
+// Ana menü: telefonda Menü butonu açar/kapatır; açılır menü dışarı tıklanınca kapanır.
+(function () {
+  var btn = document.querySelector('.menu-btn'), nav = document.getElementById('anamenu');
+  if (btn && nav) btn.addEventListener('click', function () {
+    var acik = nav.classList.toggle('acik');
+    btn.setAttribute('aria-expanded', acik ? 'true' : 'false');
+  });
+  document.addEventListener('click', function (e) {
+    document.querySelectorAll('details.acilir[open]').forEach(function (d) { if (!d.contains(e.target)) d.open = false; });
+    document.querySelectorAll('.ust .ara-sonuc:not([hidden])').forEach(function (s) { if (!s.parentNode.contains(e.target)) s.hidden = true; });
+  });
+})();
+
 // Doğum tarihinden burç bulma. BURCLAR dizisi sayfada tanımlıdır.
 function burcBul(ay, gun) {
   for (var i = 0; i < BURCLAR.length; i++) {
