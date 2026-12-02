@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yaş Hesaplama – Kaç Yaşındayım? | Kolay Hesapla</title>
+<meta name="description" content="Doğum tarihinizi girin: yaşınızı yıl, ay ve gün olarak, yaşadığınız toplam gün sayısını ve doğum gününüze kalan süreyi öğrenin.">
+<link rel="canonical" href="https://ersinbahadir276-design.github.io/ersin.github.io/hesapla/yas/">
+<meta property="og:title" content="Yaş Hesaplama – Kaç Yaşındayım? | Kolay Hesapla">
+<meta property="og:description" content="Doğum tarihinizi girin: yaşınızı yıl, ay ve gün olarak, yaşadığınız toplam gün sayısını ve doğum gününüze kalan süreyi öğrenin.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ersinbahadir276-design.github.io/ersin.github.io/hesapla/yas/">
+<meta property="og:locale" content="tr_TR">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+<!-- REKLAM: Google AdSense onaylandığında size verilen <script async src="https://pagead2.googlesyndication.com/..."> kodunu buraya yapıştırın. -->
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="logo" href="../">🧮 Kolay<span>Hesapla</span></a>
+  <nav><a href="../">Araçlar</a><a href="../hakkinda/">Hakkında</a></nav>
+</div></header>
+<main><div class="wrap">
+<div class="crumbs"><a href="../">Ana sayfa</a> › Yaş Hesaplama</div>
+<h1>Yaş Hesaplama</h1>
+<p class="lead">Doğum tarihinizi girin: yaşınızı yıl, ay ve gün olarak, yaşadığınız toplam gün sayısını ve doğum gününüze kalan süreyi öğrenin.</p>
+<!-- REKLAM ALANI (üst): AdSense reklam birimi kodunu bu div'in içine koyun -->
+<div class="ad-slot" id="reklam-ust"></div>
+<div class="card">
+<form id="f">
+  <div class="grid2">
+    <div class="field"><label for="dogum">Doğum tarihi</label><input id="dogum" type="date" value="2000-01-01"></div>
+    <div class="field"><label for="bugun">Hangi tarihe göre?</label><input id="bugun" type="date"><div class="hint">Boş bırakırsanız bugün</div></div>
+  </div>
+</form>
+<div class="result">
+  <div class="label">Yaşınız</div>
+  <div class="big" id="yas">—</div>
+  <div class="rows" id="rows"></div>
+</div>
+</div>
+<!-- REKLAM ALANI (orta) -->
+<div class="ad-slot" id="reklam-orta"></div>
+<section class="info"><h2>Yaş nasıl hesaplanır?</h2>
+<p>Yaş, doğum tarihinden bugüne kadar geçen tam yıl sayısıdır. Bu yılki doğum gününüz henüz gelmediyse yaşınız, yıl farkından bir eksiktir. Araç, ay ve gün farkını da ayın gerçek uzunluğuna göre hesaplar.</p>
+<p>29 Şubat doğumlular için artık yıl olmayan yıllarda doğum günü 1 Mart olarak alınır.</p></section>
+<h2>Diğer hesaplama araçları</h2>
+<div class="tools">
+  <a class="tool" href="../maas/"><span class="ic">💼</span><b>Net / Brüt Maaş</b><small>2026 vergi ve SGK kesintileriyle</small></a>
+  <a class="tool" href="../kdv/"><span class="ic">🧾</span><b>KDV Hesaplama</b><small>KDV dahil / hariç fiyat</small></a>
+  <a class="tool" href="../kredi/"><span class="ic">🏦</span><b>Kredi Taksit</b><small>Aylık taksit ve ödeme planı</small></a>
+  <a class="tool" href="../yuzde/"><span class="ic">％</span><b>Yüzde Hesaplama</b><small>Yüzdesi, oranı, artış/azalış</small></a>
+  <a class="tool" href="../indirim/"><span class="ic">🏷️</span><b>İndirim Hesaplama</b><small>İndirimli fiyat ve indirim oranı</small></a>
+  <a class="tool" href="../tarih/"><span class="ic">📅</span><b>Gün Hesaplama</b><small>İki tarih arası gün, tarihe gün ekleme</small></a>
+</div>
+</div></main>
+<footer class="site"><div class="wrap">
+  <a href="../">Tüm araçlar</a><a href="../hakkinda/">Hakkında</a><a href="../gizlilik/">Gizlilik</a>
+  <p>© Kolay Hesapla. Sonuçlar bilgilendirme amaçlıdır; resmi işlemler için ilgili kurumdan doğrulayın.</p>
+</div></footer>
+<script src="../assets/ortak.js"></script>
+<script>
+
+var GUNLER = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+function oku(v) { if (!v) return null; var p = v.split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); }
+function bugunUTC() { var d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); }
+function hesapla() {
+  var a = oku($('dogum').value), b = oku($('bugun').value) || bugunUTC();
+  if (a == null || b < a) { $('yas').textContent = '—'; $('rows').innerHTML = ''; return; }
+  var A = new Date(a), B = new Date(b);
+  var y = B.getUTCFullYear() - A.getUTCFullYear(), m = B.getUTCMonth() - A.getUTCMonth(), d = B.getUTCDate() - A.getUTCDate();
+  if (d < 0) { m--; d += new Date(Date.UTC(B.getUTCFullYear(), B.getUTCMonth(), 0)).getUTCDate(); }
+  if (m < 0) { y--; m += 12; }
+  var gun = Math.round((b - a) / 864e5);
+  var sonraki = Date.UTC(B.getUTCFullYear(), A.getUTCMonth(), A.getUTCDate());
+  if (sonraki < b) sonraki = Date.UTC(B.getUTCFullYear() + 1, A.getUTCMonth(), A.getUTCDate());
+  var kalan = Math.round((sonraki - b) / 864e5);
+  $('yas').textContent = y + ' yıl ' + m + ' ay ' + d + ' gün';
+  $('rows').innerHTML =
+    '<div><span>Toplam yaşanan gün</span><b>' + sayiYaz(gun) + ' gün</b></div>' +
+    '<div><span>Toplam hafta</span><b>' + sayiYaz(Math.floor(gun / 7)) + ' hafta</b></div>' +
+    '<div><span>Toplam ay</span><b>' + sayiYaz(y * 12 + m) + ' ay</b></div>' +
+    '<div><span>Doğduğunuz gün</span><b>' + GUNLER[A.getUTCDay()] + '</b></div>' +
+    '<div><span>Doğum gününe kalan</span><b>' + (kalan === 0 ? 'Bugün! 🎉' : kalan + ' gün') + '</b></div>';
+}
+canli('f', hesapla);
+</script>
+</body>
+</html>

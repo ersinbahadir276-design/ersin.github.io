@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kredi Hesaplama – Aylık Taksit ve Ödeme Planı | Kolay Hesapla</title>
+<meta name="description" content="İhtiyaç, taşıt ve konut kredisi için aylık taksiti, toplam geri ödemeyi ve ay ay ödeme planını hesaplayın.">
+<link rel="canonical" href="https://ersinbahadir276-design.github.io/ersin.github.io/hesapla/kredi/">
+<meta property="og:title" content="Kredi Hesaplama – Aylık Taksit ve Ödeme Planı | Kolay Hesapla">
+<meta property="og:description" content="İhtiyaç, taşıt ve konut kredisi için aylık taksiti, toplam geri ödemeyi ve ay ay ödeme planını hesaplayın.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ersinbahadir276-design.github.io/ersin.github.io/hesapla/kredi/">
+<meta property="og:locale" content="tr_TR">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+<!-- REKLAM: Google AdSense onaylandığında size verilen <script async src="https://pagead2.googlesyndication.com/..."> kodunu buraya yapıştırın. -->
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="logo" href="../">🧮 Kolay<span>Hesapla</span></a>
+  <nav><a href="../">Araçlar</a><a href="../hakkinda/">Hakkında</a></nav>
+</div></header>
+<main><div class="wrap">
+<div class="crumbs"><a href="../">Ana sayfa</a> › Kredi Taksit Hesaplama</div>
+<h1>Kredi Taksit Hesaplama</h1>
+<p class="lead">İhtiyaç, taşıt ve konut kredisi için aylık taksiti, toplam geri ödemeyi ve ay ay ödeme planını hesaplayın.</p>
+<!-- REKLAM ALANI (üst): AdSense reklam birimi kodunu bu div'in içine koyun -->
+<div class="ad-slot" id="reklam-ust"></div>
+<div class="card">
+<form id="f">
+  <div class="grid2">
+    <div class="field"><label for="tutar">Kredi tutarı (₺)</label><input id="tutar" type="text" inputmode="decimal" value="100.000" autocomplete="off"></div>
+    <div class="field"><label for="vade">Vade (ay)</label><input id="vade" type="number" inputmode="numeric" min="1" max="360" value="12"></div>
+    <div class="field"><label for="faiz">Aylık faiz oranı (%)</label><input id="faiz" type="text" inputmode="decimal" value="3,5" autocomplete="off"><div class="hint">Bankanın size söylediği aylık oran</div></div>
+    <div class="field"><label for="tur">Kredi türü</label>
+      <select id="tur"><option value="1.3" selected>İhtiyaç / taşıt (KKDF %15 + BSMV %15)</option><option value="1">Konut (vergisiz)</option></select></div>
+  </div>
+</form>
+<div class="result">
+  <div class="label">Aylık taksit</div>
+  <div class="big" id="taksit">—</div>
+  <div class="rows" id="rows"></div>
+</div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Ay</th><th>Taksit</th><th>Anapara</th><th>Faiz</th><th>Vergi (KKDF+BSMV)</th><th>Kalan</th></tr></thead>
+  <tbody id="tb"></tbody>
+</table></div>
+<p class="note">Bankanın dosya masrafı, sigorta gibi ek ücretleri dahil değildir. Kesin rakam için bankanın ödeme planına bakın.</p>
+</div>
+<!-- REKLAM ALANI (orta) -->
+<div class="ad-slot" id="reklam-orta"></div>
+<section class="info"><h2>Kredi taksiti nasıl hesaplanır?</h2>
+<p>Bankalar eşit taksitli ödeme planı kullanır. Aylık taksit = Kredi × r ÷ (1 − (1 + r)<sup>−vade</sup>) formülüyle bulunur. Burada <b>r</b>, aylık faiz oranıdır. İhtiyaç ve taşıt kredilerinde faizin üzerine ayrıca <b>KKDF (%15)</b> ve <b>BSMV (%15)</b> eklenir, yani etkin oran faizin 1,3 katı olur. Konut kredilerinde bu vergiler alınmaz.</p>
+<p>İlk taksitlerin büyük kısmı faize, son taksitlerin büyük kısmı anaparaya gider. Krediyi erken kapatırsanız kalan anaparayı ödersiniz.</p></section>
+<h2>Diğer hesaplama araçları</h2>
+<div class="tools">
+  <a class="tool" href="../maas/"><span class="ic">💼</span><b>Net / Brüt Maaş</b><small>2026 vergi ve SGK kesintileriyle</small></a>
+  <a class="tool" href="../kdv/"><span class="ic">🧾</span><b>KDV Hesaplama</b><small>KDV dahil / hariç fiyat</small></a>
+  <a class="tool" href="../yuzde/"><span class="ic">％</span><b>Yüzde Hesaplama</b><small>Yüzdesi, oranı, artış/azalış</small></a>
+  <a class="tool" href="../indirim/"><span class="ic">🏷️</span><b>İndirim Hesaplama</b><small>İndirimli fiyat ve indirim oranı</small></a>
+  <a class="tool" href="../yas/"><span class="ic">🎂</span><b>Yaş Hesaplama</b><small>Kaç yaşındasın, doğum gününe kaç gün</small></a>
+  <a class="tool" href="../tarih/"><span class="ic">📅</span><b>Gün Hesaplama</b><small>İki tarih arası gün, tarihe gün ekleme</small></a>
+</div>
+</div></main>
+<footer class="site"><div class="wrap">
+  <a href="../">Tüm araçlar</a><a href="../hakkinda/">Hakkında</a><a href="../gizlilik/">Gizlilik</a>
+  <p>© Kolay Hesapla. Sonuçlar bilgilendirme amaçlıdır; resmi işlemler için ilgili kurumdan doğrulayın.</p>
+</div></footer>
+<script src="../assets/ortak.js"></script>
+<script>
+
+function hesapla() {
+  var L = sayi($('tutar').value), n = parseInt($('vade').value, 10), f = sayi($('faiz').value) / 100;
+  var vk = Number($('tur').value);
+  if (!(L > 0) || !(n >= 1) || !(f >= 0)) { $('taksit').textContent = '—'; $('rows').innerHTML = ''; $('tb').innerHTML = ''; return; }
+  var r = f * vk;
+  var P = r === 0 ? L / n : L * r / (1 - Math.pow(1 + r, -n));
+  var kalan = L, satir = [], topFaiz = 0, topVergi = 0;
+  for (var i = 1; i <= n; i++) {
+    var faiz = kalan * f, vergi = faiz * (vk - 1);
+    var anapara = P - faiz - vergi;
+    kalan = Math.max(0, kalan - anapara);
+    topFaiz += faiz; topVergi += vergi;
+    satir.push('<tr><td>' + i + '</td><td>' + tl(P) + '</td><td>' + tl(anapara) + '</td><td>' + tl(faiz) + '</td><td>' + tl(vergi) + '</td><td>' + tl(kalan) + '</td></tr>');
+  }
+  $('taksit').textContent = tl(P);
+  $('rows').innerHTML =
+    '<div><span>Toplam geri ödeme</span><b>' + tl(P * n) + '</b></div>' +
+    '<div><span>Toplam faiz</span><b>' + tl(topFaiz) + '</b></div>' +
+    '<div><span>Toplam vergi (KKDF + BSMV)</span><b>' + tl(topVergi) + '</b></div>';
+  $('tb').innerHTML = satir.join('');
+}
+canli('f', hesapla);
+</script>
+</body>
+</html>

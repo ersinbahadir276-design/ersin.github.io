@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KDV Hesaplama – KDV Dahil ve Hariç Fiyat | Kolay Hesapla</title>
+<meta name="description" content="KDV hariç fiyata KDV ekleyin ya da KDV dahil fiyattan KDV'yi ayırın. %1, %10, %20 ve özel oranlar.">
+<link rel="canonical" href="https://ersinbahadir276-design.github.io/ersin.github.io/hesapla/kdv/">
+<meta property="og:title" content="KDV Hesaplama – KDV Dahil ve Hariç Fiyat | Kolay Hesapla">
+<meta property="og:description" content="KDV hariç fiyata KDV ekleyin ya da KDV dahil fiyattan KDV'yi ayırın. %1, %10, %20 ve özel oranlar.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ersinbahadir276-design.github.io/ersin.github.io/hesapla/kdv/">
+<meta property="og:locale" content="tr_TR">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+<!-- REKLAM: Google AdSense onaylandığında size verilen <script async src="https://pagead2.googlesyndication.com/..."> kodunu buraya yapıştırın. -->
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="logo" href="../">🧮 Kolay<span>Hesapla</span></a>
+  <nav><a href="../">Araçlar</a><a href="../hakkinda/">Hakkında</a></nav>
+</div></header>
+<main><div class="wrap">
+<div class="crumbs"><a href="../">Ana sayfa</a> › KDV Hesaplama</div>
+<h1>KDV Hesaplama</h1>
+<p class="lead">KDV hariç fiyata KDV ekleyin ya da KDV dahil fiyattan KDV'yi ayırın. %1, %10, %20 ve özel oranlar.</p>
+<!-- REKLAM ALANI (üst): AdSense reklam birimi kodunu bu div'in içine koyun -->
+<div class="ad-slot" id="reklam-ust"></div>
+<div class="card">
+<form id="f">
+  <div class="seg" id="mod"><button type="button" class="on" data-v="ekle">KDV hariç → dahil</button><button type="button" data-v="ayir">KDV dahil → hariç</button></div>
+  <div class="grid2">
+    <div class="field"><label for="tutar" id="tutarEt">KDV hariç tutar (₺)</label><input id="tutar" type="text" inputmode="decimal" value="1.000" autocomplete="off"></div>
+    <div class="field"><label for="oran">KDV oranı</label>
+      <select id="oran"><option value="20" selected>%20 (genel oran)</option><option value="10">%10</option><option value="1">%1</option><option value="ozel">Özel oran…</option></select></div>
+  </div>
+  <div class="field" id="ozelKutu" hidden><label for="ozel">Özel oran (%)</label><input id="ozel" type="text" inputmode="decimal" value="18"></div>
+</form>
+<div class="result">
+  <div class="label" id="sonEt">KDV dahil tutar</div>
+  <div class="big" id="son">—</div>
+  <div class="rows" id="rows"></div>
+</div>
+</div>
+<!-- REKLAM ALANI (orta) -->
+<div class="ad-slot" id="reklam-orta"></div>
+<section class="info"><h2>KDV nasıl hesaplanır?</h2>
+<p><b>KDV eklemek için:</b> KDV dahil fiyat = KDV hariç fiyat × (1 + oran/100). Örneğin 1.000 ₺ + %20 KDV = 1.200 ₺.</p>
+<p><b>KDV'yi ayırmak için:</b> KDV hariç fiyat = KDV dahil fiyat ÷ (1 + oran/100). Örneğin 1.200 ₺'lik fiyatın KDV'siz hali 1.200 ÷ 1,20 = 1.000 ₺'dir.</p>
+<p>Sık yapılan hata: KDV dahil fiyattan %20 düşmek <b>yanlıştır</b>. 1.200 ₺'nin %20'si 240 ₺ eder ama içindeki KDV 200 ₺'dir.</p>
+<h2>Türkiye'de KDV oranları</h2>
+<ul><li><b>%20:</b> Genel oran, çoğu ürün ve hizmet.</li><li><b>%10:</b> Bazı gıda ürünleri, lokanta hizmetleri gibi.</li><li><b>%1:</b> Temel gıda ürünlerinin bir kısmı gibi.</li></ul>
+<p>Bir ürünün hangi orana tabi olduğunu Gelir İdaresi'nden ya da mali müşavirinizden doğrulayın.</p></section>
+<h2>Diğer hesaplama araçları</h2>
+<div class="tools">
+  <a class="tool" href="../maas/"><span class="ic">💼</span><b>Net / Brüt Maaş</b><small>2026 vergi ve SGK kesintileriyle</small></a>
+  <a class="tool" href="../kredi/"><span class="ic">🏦</span><b>Kredi Taksit</b><small>Aylık taksit ve ödeme planı</small></a>
+  <a class="tool" href="../yuzde/"><span class="ic">％</span><b>Yüzde Hesaplama</b><small>Yüzdesi, oranı, artış/azalış</small></a>
+  <a class="tool" href="../indirim/"><span class="ic">🏷️</span><b>İndirim Hesaplama</b><small>İndirimli fiyat ve indirim oranı</small></a>
+  <a class="tool" href="../yas/"><span class="ic">🎂</span><b>Yaş Hesaplama</b><small>Kaç yaşındasın, doğum gününe kaç gün</small></a>
+  <a class="tool" href="../tarih/"><span class="ic">📅</span><b>Gün Hesaplama</b><small>İki tarih arası gün, tarihe gün ekleme</small></a>
+</div>
+</div></main>
+<footer class="site"><div class="wrap">
+  <a href="../">Tüm araçlar</a><a href="../hakkinda/">Hakkında</a><a href="../gizlilik/">Gizlilik</a>
+  <p>© Kolay Hesapla. Sonuçlar bilgilendirme amaçlıdır; resmi işlemler için ilgili kurumdan doğrulayın.</p>
+</div></footer>
+<script src="../assets/ortak.js"></script>
+<script>
+
+var mod = 'ekle';
+segment('mod', function (v) {
+  mod = v;
+  $('tutarEt').textContent = v === 'ekle' ? 'KDV hariç tutar (₺)' : 'KDV dahil tutar (₺)';
+  hesapla();
+});
+function hesapla() {
+  $('ozelKutu').hidden = $('oran').value !== 'ozel';
+  var t = sayi($('tutar').value);
+  var o = $('oran').value === 'ozel' ? sayi($('ozel').value) : Number($('oran').value);
+  if (!(t >= 0) || !(o >= 0)) { $('son').textContent = '—'; $('rows').innerHTML = ''; return; }
+  var haric, dahil;
+  if (mod === 'ekle') { haric = t; dahil = t * (1 + o / 100); }
+  else { dahil = t; haric = t / (1 + o / 100); }
+  $('sonEt').textContent = mod === 'ekle' ? 'KDV dahil tutar' : 'KDV hariç tutar';
+  $('son').textContent = tl(mod === 'ekle' ? dahil : haric);
+  $('rows').innerHTML =
+    '<div><span>KDV hariç</span><b>' + tl(haric) + '</b></div>' +
+    '<div><span>KDV tutarı (%' + sayiYaz(o) + ')</span><b>' + tl(dahil - haric) + '</b></div>' +
+    '<div><span>KDV dahil</span><b>' + tl(dahil) + '</b></div>';
+}
+canli('f', hesapla);
+</script>
+</body>
+</html>
